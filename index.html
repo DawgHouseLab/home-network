@@ -167,7 +167,7 @@ nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
 </div></section>
 
 <style>
-.shotscroll{margin-top:32px;max-height:min(80vh,720px);overflow-y:auto;border-radius:14px;border:1px solid var(--line);scrollbar-color:var(--line) transparent}.shotscroll img{display:block;width:100%}
+.shot{display:block;width:100%;margin-top:32px;border-radius:14px;border:1px solid var(--line)}
 .stacks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:24px}
 .stk{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#0a101b}
 .stk h3{font-size:16px;margin-bottom:4px}.stk p{margin:0;color:var(--soft);font-size:14.5px}
@@ -178,8 +178,10 @@ nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
 <div class="spec"><span><b>UGREEN DXP4800 Pro</b> on TrueNAS SCALE</span><span><b>2 × WD Red Plus 6 TB</b>, mirrored</span><span><b>Docker Compose</b>, managed in Dockge</span></div>
 <p class="lead" style="margin-top:18px">Every app is a plain Docker Compose file with comments. Secrets live in each stack's environment file, never in the compose files, so the setup is public on GitHub as a template anyone can copy.</p>
 <div class="stacks" id="stacks"></div>
-<div class="shotscroll"><img src="images/homepage.jpg?v=3" alt="Homepage dashboard, Apps view, showing every app with live stats: media, downloads, system, cloud, network and monitoring, plus the Behind the scenes section with sign-in, logging, exporters, backups and databases" loading="lazy"></div>
-<p class="muted small" style="margin-top:8px">Homepage: every app with live numbers and a status dot, down to the behind-the-scenes services. Scroll inside the screenshot to see it all.</p>
+<img class="shot" src="images/homepage-overview.jpg?v=1" alt="Homepage dashboard, Overview tab: lab health, drive health, certificate status, the NAS and Pi with live charts, DNS stats, internet and whole-home power, and what's playing" loading="lazy">
+<p class="muted small" style="margin-top:8px">Homepage, Overview: health, servers, network, power and what's playing, on one screen.</p>
+<img class="shot" src="images/homepage.jpg?v=4" alt="Homepage dashboard, Apps tab: every app with live stats, grouped into media, downloads, system, cloud, network and monitoring, plus the Behind the scenes list of sign-in, logging, exporters, backups and databases" loading="lazy">
+<p class="muted small" style="margin-top:8px">Homepage, Apps: every app with a status dot, down to the behind-the-scenes services.</p>
 </div></section>
 
 <style>
