@@ -1,16 +1,30 @@
 <div align="center">
 
-# Home Network
+<img src="assets/banner.svg" alt="DawgHouseLab Home Network: UniFi, VLAN segmentation, zone-based firewall, Pi-hole, Homebridge, Tailscale" width="100%">
 
-**The network side of my home lab, documented:** a UniFi gateway, switches and Wi-Fi, VLANs with
+**The network side of my home lab, documented end to end:** a UniFi gateway, switches and Wi-Fi, VLANs with
 zone-based firewall rules, Pi-hole DNS that can't be bypassed, and Homebridge for Apple Home.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/DawgHouseLab/home-network)](https://github.com/DawgHouseLab/home-network/commits/main)
+[![Roadmap](https://img.shields.io/github/issues/DawgHouseLab/home-network?label=roadmap%20items)](#roadmap)
 ![UniFi](https://img.shields.io/badge/UniFi-0559C9?logo=ubiquiti&logoColor=white)
 ![Pi-hole](https://img.shields.io/badge/Pi--hole-96060C?logo=pi-hole&logoColor=white)
+![Homebridge](https://img.shields.io/badge/Homebridge-491F59?logo=homebridge&logoColor=white)
 ![Tailscale](https://img.shields.io/badge/Tailscale-242424?logo=tailscale&logoColor=white)
 
+[The network](#the-network-at-a-glance) · [Networks](#networks) · [Guides](#guides) · [Roadmap](#roadmap) · [What isn't perfect yet](#what-isnt-perfect-yet)
+
 </div>
+
+## What this shows
+
+- **Network segmentation:** separate IoT and camera VLANs, each in its own firewall zone, with a Management/Trusted split planned.
+- **Least-privilege firewall policy:** 8 ordered zone rules. Trusted devices can reach in; nothing in IoT or Cameras can start a connection back.
+- **DNS security:** recursive DNS with Pi-hole and Unbound, and rules that stop devices from bypassing it.
+- **Zero open ports:** remote access only over Tailscale. No port forwards and no exposed VPN.
+- **Mixed-vendor integration:** third-party cameras in UniFi Protect, and non-HomeKit devices in Apple Home through Homebridge.
+- **Documentation and planning:** every decision written down, with known gaps tracked as issues on a phased roadmap.
 
 This is the companion to [**homelab-stack**](https://github.com/DawgHouseLab/homelab-stack), which
 covers the NAS and its Docker apps. This repo covers everything between the internet and the devices:
@@ -64,16 +78,40 @@ those zones can start a connection back. There is no port forwarding at all.
 5. **[Smart home and cameras](docs/05-smart-home-and-cameras.md)**: Homebridge, HomeKit across VLANs, Protect with third-party cameras
 6. **[Remote access](docs/06-remote-access.md)**: Tailscale instead of open ports or the gateway's built-in VPN
 
+## Roadmap
+
+Segmentation is being rolled out in phases, so nothing breaks at once. Hardware comes before the last
+phase because the Trusted VLAN can't reach devices behind an unmanaged switch.
+
+```mermaid
+flowchart LR
+  P1["✅ Phase 1<br/>Segmentation built"] --> P2["🔄 Phase 2<br/>Move devices"]
+  P2 --> P3["🛒 Phase 3<br/>Hardware upgrades"]
+  P3 --> P4["🔒 Phase 4<br/>Management / Trusted split"]
+```
+
+| Phase | Status | Work | Tracking |
+|---|---|---|---|
+| **1. Segmentation built** | ✅ Done | IoT (VLAN 20) and Cameras (VLAN 30) networks, IoT and Cameras firewall zones, 8 ordered rules, Pi-hole-only DNS with bypass blocked, camera internet limited to the third-party cameras that need updates | [#1](https://github.com/DawgHouseLab/home-network/issues/1) |
+| **2. Move devices** | 🔄 In progress | Private pre-shared keys (PPSK) on the IoT Wi-Fi so one network name serves both VLANs; re-pair about 25 smart devices one at a time; fixed addresses for the cameras; turn off the unused built-in VPN | [#5](https://github.com/DawgHouseLab/home-network/issues/5), [#6](https://github.com/DawgHouseLab/home-network/issues/6) |
+| **3. Hardware upgrades** | 🛒 Planned | Replace the main-floor unmanaged switch with a UniFi PoE switch (also retires the PoE injector); add a UPS for the gateway, switch, Pi and NAS; add a second Pi-hole on a Raspberry Pi 3 | [#3](https://github.com/DawgHouseLab/home-network/issues/3), [#7](https://github.com/DawgHouseLab/home-network/issues/7), [#4](https://github.com/DawgHouseLab/home-network/issues/4) |
+| **4. Management / Trusted split** | 🔒 After phase 3 | Keep network gear, the NAS and the Pi on VLAN 1 as Management; move phones, laptops, TVs and consoles to a new Trusted VLAN 10 with only the access they need | [#2](https://github.com/DawgHouseLab/home-network/issues/2) |
+
 ## What isn't perfect yet
 
 - **Devices are still moving.** The IoT and camera VLANs and their rules are built, and devices are being re-paired onto them one at a time.
-- **One flat network for everything else.** Personal devices still share VLAN 1 with the network gear and the server, until the [Management/Trusted split](https://github.com/DawgHouseLab/home-network/issues).
+- **One flat network for everything else.** Personal devices still share VLAN 1 with the network gear and the server, until the [Management/Trusted split](https://github.com/DawgHouseLab/home-network/issues/2).
 - **An unmanaged switch on the main floor.** UniFi can't see or VLAN the devices behind it, and the Wi-Fi 7 AP needs a separate PoE injector.
 - **Access points sit low.** They're at existing jacks and on furniture, not on ceilings, and UniFi's Wi-Fi check flags access point density.
 - **DNS depends on one Pi.** A second Pi-hole is planned.
 - **No UPS.**
 
-Progress is tracked in the [issues](https://github.com/DawgHouseLab/home-network/issues).
+Each gap maps to a roadmap phase above, and progress is tracked in the [issues](https://github.com/DawgHouseLab/home-network/issues).
+
+## About
+
+Designed, built and documented as part of **DawgHouseLab**, my home lab.
+The NAS side lives in [homelab-stack](https://github.com/DawgHouseLab/homelab-stack).
 
 ## License
 
