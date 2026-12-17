@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2307090e%27/%3E%3Cpath d=%27M6 15 16 6l10 9v11H19v-7h-6v7H6z%27 fill=%27none%27 stroke=%27%2300d8f0%27 stroke-width=%272.4%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <title>DawgHouseLab: my home network, end to end</title>
 <meta name="description" content="How I designed, built and documented my home network end to end: UniFi, VLAN segmentation, zone-based firewall rules, Pi-hole DNS, Homebridge, Tailscale and a TrueNAS home lab.">
 <meta property="og:title" content="DawgHouseLab: my home network, end to end">
@@ -33,15 +34,25 @@ p{margin:0 0 1em;max-width:68ch}.lead{font-size:18px;color:var(--soft)}
 <body>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:rgba(7,9,14,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
-nav .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.logo{font-family:Silkscreen,monospace;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+nav{position:sticky;top:0;z-index:5;background:rgba(7,9,14,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav .wrap{display:flex;gap:20px;align-items:center}
+.logo{font-family:Silkscreen,monospace;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo b{color:var(--cyan);font-weight:400}
-nav .scroll{display:flex;gap:16px}nav .scroll a{color:var(--soft);text-decoration:none;font-size:15px;padding:8px 0}
-nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
+nav .links{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;background:rgba(13,19,32,.7);overflow-x:auto;scrollbar-width:none}
+nav .links::-webkit-scrollbar{display:none}
+nav .links a{color:var(--soft);text-decoration:none;font-size:14px;font-weight:500;padding:7px 14px;border-radius:99px;white-space:nowrap;transition:color .15s,background .15s}
+nav .links a:hover,nav .links a:focus-visible{color:var(--ink);background:rgba(0,120,216,.14)}
+nav .links a.on{color:#fff;background:linear-gradient(180deg,var(--blue),var(--deep));box-shadow:0 0 0 1px rgba(0,216,240,.35) inset}
+nav .gh{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border:1px solid var(--cyan);border-radius:99px;white-space:nowrap;transition:background .15s}
+nav .gh:hover,nav .gh:focus-visible{background:rgba(0,216,240,.12)}
+nav .gh svg{width:16px;height:16px;fill:currentColor}
+nav .prog{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--blue),var(--cyan))}
+section[id],header[id]{scroll-margin-top:72px}
+@media(max-width:900px){nav .wrap{flex-wrap:wrap;gap:10px}.logo{margin-right:auto}nav .links{order:3;width:100%}nav .gh span{display:none}}
 </style>
 <nav><div class="wrap"><a class="logo" href="#top">Dawg<b>House</b>Lab</a>
-<div class="scroll"><a href="#network">Network</a><a href="#dns">DNS &amp; home</a><a href="#server">Server</a><a href="#access">Access</a><a href="#watch">Monitoring</a><a href="#honest">Not perfect</a><a href="#next">Next</a></div></div></nav>
+<div class="links" id="navlinks"><a href="#network">Network</a><a href="#dns">DNS &amp; Home</a><a href="#server">Server</a><a href="#access">Remote access</a><a href="#watch">Monitoring</a><a href="#honest">Gaps</a><a href="#next">Roadmap</a></div>
+<a class="gh" href="https://github.com/DawgHouseLab/home-network" aria-label="View on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></div><i class="prog" id="prog"></i></nav>
 
 <style>
 #top{background:radial-gradient(120% 80% at 70% 0%,#0b2a55 0%,var(--bg) 60%);padding-bottom:clamp(32px,5vw,64px)}
@@ -304,6 +315,18 @@ const lessons=[
 $('lessons').innerHTML=lessons.map(s=>`<div class="card"><h3>${s[0]}</h3><p class="muted small" style="margin:0">${s[1]}</p></div>`).join('');
 const road=[["✅ Phase 1","Segmentation built: IoT and Cameras VLANs, firewall zones, DNS that can't be bypassed"],["Phase 2 · now","Move smart devices and cameras onto their VLANs one at a time, with a separate Wi-Fi password per VLAN. The unused Teleport VPN is already removed"],["Phase 3 · next","Hardware: a managed UniFi PoE switch for the main floor, a UPS, and a backup Pi-hole that syncs automatically (in progress)"],["Phase 4 · then","Split the main network into Management and Trusted VLANs, once the new switch can carry them"],["Lab","A Grafana wall screen, a RAM upgrade to 32 GB, then a Windows test VM"]];
 $('road').innerHTML=road.map(r=>`<div class="rd"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+}
+</script>
+<script>
+{
+const links=[...document.querySelectorAll('#navlinks a')],map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const setOn=id=>{links.forEach(a=>a.classList.toggle('on',a===map.get(id)));const a=map.get(id);if(a){const box=a.parentElement;const l=a.offsetLeft-box.clientWidth/2+a.clientWidth/2;box.scrollTo({left:l,behavior:'smooth'})}};
+const secs=[...map.keys()].map(id=>document.getElementById(id)).filter(Boolean);
+const io=new IntersectionObserver(es=>{const vis=secs.filter(s=>{const r=s.getBoundingClientRect();return r.top<innerHeight*0.35&&r.bottom>innerHeight*0.35});setOn(vis.length?vis[0].id:null)},{threshold:[0,.25,.5,.75,1],rootMargin:'0px'});
+secs.forEach(s=>io.observe(s));
+const prog=document.getElementById('prog');
+const onScroll=()=>{const h=document.documentElement;const p=h.scrollTop/((h.scrollHeight-h.clientHeight)||1);prog.style.transform='scaleX('+Math.min(1,Math.max(0,p))+')';const vis=secs.filter(s=>{const r=s.getBoundingClientRect();return r.top<innerHeight*0.35&&r.bottom>innerHeight*0.35});setOn(vis.length?vis[0].id:null)};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
 }
 </script>
 </body>
