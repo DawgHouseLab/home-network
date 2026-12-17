@@ -13,7 +13,7 @@ zone-based firewall rules, Pi-hole DNS that can't be bypassed, and Homebridge fo
 ![Homebridge](https://img.shields.io/badge/Homebridge-491F59?logo=homebridge&logoColor=white)
 ![Tailscale](https://img.shields.io/badge/Tailscale-242424?logo=tailscale&logoColor=white)
 
-[The network](#the-network-at-a-glance) · [Networks](#networks) · [Guides](#guides) · [Roadmap](#roadmap) · [What isn't perfect yet](#what-isnt-perfect-yet)
+**[🌐 Read the case study](https://dawghouselab.github.io/home-network/)** · [The network](#the-network-at-a-glance) · [Networks](#networks) · [Guides](#guides) · [Roadmap](#roadmap) · [What isn't perfect yet](#what-isnt-perfect-yet)
 
 </div>
 
