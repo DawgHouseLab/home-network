@@ -68,7 +68,7 @@ nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
 <div>
 <h1>My home network, end to end</h1>
 <p class="lead">Everything between the internet and the TV: a UniFi network, a Raspberry Pi running DNS and the smart home, and a TrueNAS server with 34 containers. I designed, built and monitor all of it myself, and wrote down what still isn't right.</p>
-<p class="by">David LaFontaine · IT support, Atlanta · on GitHub: <a href="https://github.com/DawgHouseLab/home-network">the network</a> and <a href="https://github.com/DawgHouseLab/homelab-stack">the server template</a></p>
+<p class="by">David LaFontaine · IT professional · on GitHub: <a href="https://github.com/DawgHouseLab/home-network">the network</a> and <a href="https://github.com/DawgHouseLab/homelab-stack">the server template</a></p>
 </div>
 <svg id="map" viewBox="0 0 720 570" role="img" aria-label="Network diagram: internet to the UCG Max gateway and main PoE switch, which feeds two access points, an unmanaged switch with the Wi-Fi 7 access point and the TV gear, the Raspberry Pi and the office switch with the NAS; phones reach home through a Tailscale tunnel">
 <defs>
@@ -167,6 +167,7 @@ nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
 </div></section>
 
 <style>
+.shotscroll{margin-top:32px;max-height:min(80vh,720px);overflow-y:auto;border-radius:14px;border:1px solid var(--line);scrollbar-color:var(--line) transparent}.shotscroll img{display:block;width:100%}
 .stacks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:24px}
 .stk{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#0a101b}
 .stk h3{font-size:16px;margin-bottom:4px}.stk p{margin:0;color:var(--soft);font-size:14.5px}
@@ -177,8 +178,8 @@ nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
 <div class="spec"><span><b>UGREEN DXP4800 Pro</b> on TrueNAS SCALE</span><span><b>2 × WD Red Plus 6 TB</b>, mirrored</span><span><b>Docker Compose</b>, managed in Dockge</span></div>
 <p class="lead" style="margin-top:18px">Every app is a plain Docker Compose file with comments. Secrets live in each stack's environment file, never in the compose files, so the setup is public on GitHub as a template anyone can copy.</p>
 <div class="stacks" id="stacks"></div>
-<img src="images/homepage.jpg" alt="Homepage dashboard showing every app with live stats" style="margin-top:32px;border-radius:14px;border:1px solid var(--line)" loading="lazy">
-<p class="muted small" style="margin-top:8px">Homepage: one page with every app, live numbers and a status dot for each.</p>
+<div class="shotscroll"><img src="images/homepage.jpg?v=2" alt="Homepage dashboard, Apps view, showing every app with live stats: media, downloads, system, cloud, network and monitoring, plus the Behind the scenes section with sign-in, logging, exporters, backups and databases" loading="lazy"></div>
+<p class="muted small" style="margin-top:8px">Homepage: every app with live numbers and a status dot, down to the behind-the-scenes services. Scroll inside the screenshot to see it all.</p>
 </div></section>
 
 <style>
