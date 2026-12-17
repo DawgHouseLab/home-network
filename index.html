@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DawgHouseLab: my home network, end to end</title>
+<meta name="description" content="How I designed, built and documented my home network end to end: UniFi, VLAN segmentation, zone-based firewall rules, Pi-hole DNS, Homebridge, Tailscale and a TrueNAS home lab.">
+<meta property="og:title" content="DawgHouseLab: my home network, end to end">
+<meta property="og:description" content="UniFi, VLAN segmentation, zone-based firewall, Pi-hole + Unbound, Homebridge, Tailscale, and a TrueNAS server with 34 containers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dawghouselab.github.io/home-network/">
+<meta property="og:image" content="https://dawghouselab.github.io/home-network/images/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090e;--panel:#0d1320;--line:#1a2740;--ink:#e8f7ff;--soft:#9fb4c8;--blue:#0078d8;--deep:#0030a8;--cyan:#00d8f0;--warn:#ffb547}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--cyan)}img{max-width:100%;display:block}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,42px)}h3{font-size:19px;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}.lead{font-size:18px;color:var(--soft)}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:#0a101b;border:1px solid var(--line);border-radius:14px;padding:22px}
+.muted{color:var(--soft)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(7,9,14,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+nav .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo{font-family:Silkscreen,monospace;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo b{color:var(--cyan);font-weight:400}
+nav .scroll{display:flex;gap:16px}nav .scroll a{color:var(--soft);text-decoration:none;font-size:15px;padding:8px 0}
+nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
+</style>
+<nav><div class="wrap"><a class="logo" href="#top">Dawg<b>House</b>Lab</a>
+<div class="scroll"><a href="#network">Network</a><a href="#dns">DNS &amp; home</a><a href="#server">Server</a><a href="#access">Access</a><a href="#watch">Monitoring</a><a href="#honest">Not perfect</a><a href="#next">Next</a></div></div></nav>
+
+<style>
+#top{background:radial-gradient(120% 80% at 70% 0%,#0b2a55 0%,var(--bg) 60%);padding-bottom:clamp(32px,5vw,64px)}
+.hero{display:grid;gap:clamp(24px,4vw,48px);grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,5.4vw,56px)}
+.by{color:var(--soft);font-size:15px;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:12px;margin-top:clamp(28px,4vw,48px)}
+.stat{border-top:2px solid var(--line);padding-top:10px}
+.stat b{display:block;font-size:clamp(30px,3.6vw,42px);font-weight:800;line-height:1}
+.stat span{color:var(--soft);font-size:14px}
+.stat.hot{border-color:var(--cyan)}.stat.hot b{color:var(--cyan)}
+#map{width:100%;height:auto;display:block}
+#map text{font:600 13px Inter,sans-serif;fill:var(--ink)}
+#map .sub{font-weight:500;font-size:11.5px;fill:var(--soft)}
+#map .wire{stroke:var(--blue);stroke-width:2.5;fill:none}
+#map .wifi{stroke:var(--cyan);stroke-width:2;fill:none;stroke-dasharray:4 6;opacity:.8}
+#map .tun{stroke:var(--cyan);stroke-width:2;fill:none;stroke-dasharray:10 6}
+#map .flow{stroke:var(--cyan);stroke-width:3;fill:none;stroke-dasharray:6 22;animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-56}}
+</style>
+<header class="band" id="top"><div class="wrap">
+<div class="hero">
+<div>
+<h1>My home network, end to end</h1>
+<p class="lead">Everything between the internet and the TV: a UniFi network, a Raspberry Pi running DNS and the smart home, and a TrueNAS server with 34 containers. I designed, built and monitor all of it myself, and wrote down what still isn't right.</p>
+<p class="by">David LaFontaine · IT support, Atlanta · on GitHub: <a href="https://github.com/DawgHouseLab/home-network">the network</a> and <a href="https://github.com/DawgHouseLab/homelab-stack">the server template</a></p>
+</div>
+<svg id="map" viewBox="0 0 720 570" role="img" aria-label="Network diagram: internet to the UCG Max gateway and main PoE switch, which feeds two access points, an unmanaged switch with the Wi-Fi 7 access point and the TV gear, the Raspberry Pi and the office switch with the NAS; phones reach home through a Tailscale tunnel">
+<defs>
+<linearGradient id="box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#142238"/><stop offset="1" stop-color="#0b1424"/></linearGradient>
+<linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3c6b"/><stop offset="1" stop-color="#0e2242"/></linearGradient>
+</defs>
+<path class="wire" d="M360 92 V140"/><path class="flow" d="M360 92 V140"/>
+<path class="wire" d="M360 196 V236"/><path class="flow" d="M360 196 V236"/>
+<path class="wire" d="M360 290 C360 320 70 312 70 352"/>
+<path class="wire" d="M360 290 C360 322 210 322 210 352"/>
+<path class="wire" d="M360 290 V356"/>
+<path class="wire" d="M360 290 C360 322 490 322 490 352"/>
+<path class="wire" d="M360 290 C360 312 640 312 640 352"/>
+<path class="wire" d="M210 384 C210 406 165 406 165 428"/>
+<path class="wire" d="M210 384 C210 406 260 406 260 430"/>
+<path class="wire" d="M640 384 V424"/>
+<path class="tun" d="M470 60 C560 40 640 70 650 120"/><path class="flow" d="M470 60 C560 40 640 70 650 120"/>
+<path class="wifi" d="M44 404 q-16 26 0 52"/><path class="wifi" d="M96 404 q16 26 0 52"/>
+<path class="wifi" d="M141 478 q-14 22 0 44"/><path class="wifi" d="M189 478 q14 22 0 44"/>
+<path class="wifi" d="M322 404 q-16 26 0 52"/><path class="wifi" d="M378 404 q16 26 0 52"/>
+<g><path d="M300 86 a28 28 0 0 1 8-54 a38 38 0 0 1 72-6 a30 30 0 0 1 34 60 z" fill="url(#cloud)" stroke="#2a5a96"/><text x="360" y="64" text-anchor="middle">Internet</text><text class="sub" x="360" y="80" text-anchor="middle">1 Gbps</text></g>
+<g><rect x="618" y="120" width="64" height="100" rx="12" fill="url(#box)" stroke="#2a5a96"/><rect x="628" y="133" width="44" height="66" rx="4" fill="#0a2a4a"/><circle cx="650" cy="210" r="4" fill="#2a5a96"/><text x="650" y="242" text-anchor="middle">Away from home</text><text class="sub" x="650" y="258" text-anchor="middle">Tailscale tunnel</text></g>
+<g><rect x="250" y="140" width="220" height="56" rx="12" fill="url(#box)" stroke="var(--blue)"/><circle cx="272" cy="168" r="5" fill="var(--cyan)"/><text x="288" y="164">UCG Max gateway</text><text class="sub" x="288" y="182">firewall · routing · camera recorder</text></g>
+<g><rect x="250" y="236" width="220" height="54" rx="12" fill="url(#box)" stroke="var(--blue)"/>
+<g fill="var(--cyan)" opacity=".9"><rect x="272" y="270" width="10" height="7" rx="1"/><rect x="286" y="270" width="10" height="7" rx="1"/><rect x="300" y="270" width="10" height="7" rx="1"/><rect x="314" y="270" width="10" height="7" rx="1"/><rect x="328" y="270" width="10" height="7" rx="1"/><rect x="342" y="270" width="10" height="7" rx="1"/><rect x="356" y="270" width="10" height="7" rx="1"/><rect x="370" y="270" width="10" height="7" rx="1"/></g>
+<text x="272" y="260">Main switch</text><text class="sub" x="448" y="260" text-anchor="end">8-port · PoE</text></g>
+<g><circle cx="70" cy="378" r="26" fill="url(#box)" stroke="var(--blue)"/><circle cx="70" cy="378" r="9" fill="none" stroke="var(--cyan)" stroke-width="2"/><text x="70" y="478" text-anchor="middle">U6 Pro</text><text class="sub" x="70" y="494" text-anchor="middle">Wi-Fi 6 · 9 online</text></g>
+<g><rect x="150" y="352" width="120" height="32" rx="8" fill="#141820" stroke="#ff5c7a" stroke-dasharray="4 3"/><text x="210" y="373" text-anchor="middle" class="sub" style="fill:var(--ink)">Unmanaged switch</text></g>
+<g><circle cx="165" cy="452" r="24" fill="url(#box)" stroke="var(--blue)"/><circle cx="165" cy="452" r="8" fill="none" stroke="var(--cyan)" stroke-width="2"/><text x="165" y="542" text-anchor="middle">U7 Pro XG</text><text class="sub" x="165" y="558" text-anchor="middle">Wi-Fi 7 · 23 online</text></g>
+<g><rect x="224" y="430" width="72" height="44" rx="6" fill="url(#box)" stroke="var(--blue)"/><rect x="236" y="440" width="48" height="24" rx="2" fill="#0a2a4a"/><rect x="254" y="466" width="12" height="4" fill="#2a5a96"/><text x="260" y="494" text-anchor="middle" class="sub" style="fill:var(--ink)">TVs · Xbox · PC</text><text class="sub" x="260" y="510" text-anchor="middle">receiver, wired</text></g>
+<g><rect x="336" y="356" width="48" height="44" rx="6" fill="url(#box)" stroke="var(--blue)"/><circle cx="360" cy="374" r="7" fill="none" stroke="var(--cyan)" stroke-width="2"/><rect x="348" y="388" width="24" height="5" rx="1" fill="#2a5a96"/><text x="360" y="478" text-anchor="middle">U6 In-Wall</text><text class="sub" x="360" y="494" text-anchor="middle">Wi-Fi 6 · 9 online</text></g>
+<g><rect x="452" y="352" width="76" height="50" rx="8" fill="#0f3a26" stroke="#3fae6f"/><rect x="464" y="364" width="20" height="16" rx="2" fill="#1c5c3c"/><g fill="#3fae6f"><rect x="492" y="364" width="24" height="3"/><rect x="492" y="371" width="24" height="3"/><rect x="492" y="378" width="24" height="3"/></g><circle cx="470" cy="392" r="2" fill="#bfe8cf"/><circle cx="478" cy="392" r="2" fill="#bfe8cf"/>
+<text x="490" y="428" text-anchor="middle">Raspberry Pi</text><text class="sub" x="490" y="444" text-anchor="middle">Pi-hole · Unbound</text><text class="sub" x="490" y="460" text-anchor="middle">Homebridge</text></g>
+<g><rect x="580" y="352" width="120" height="32" rx="8" fill="url(#box)" stroke="var(--blue)"/><text x="640" y="373" text-anchor="middle" class="sub" style="fill:var(--ink)">Office switch</text></g>
+<g><rect x="596" y="424" width="88" height="70" rx="8" fill="url(#box)" stroke="var(--cyan)"/><g fill="#2a5a96"><rect x="606" y="434" width="15" height="38" rx="2"/><rect x="625" y="434" width="15" height="38" rx="2"/><rect x="644" y="434" width="15" height="38" rx="2"/><rect x="663" y="434" width="15" height="38" rx="2"/></g><circle cx="610" cy="484" r="2.5" fill="var(--cyan)"/>
+<text x="640" y="516" text-anchor="middle">TrueNAS server</text><text class="sub" x="640" y="532" text-anchor="middle">34 containers · my desk</text></g>
+</svg>
+</div>
+<div class="stats">
+<div class="stat"><b>9</b><span>UniFi devices</span></div>
+<div class="stat"><b>~50</b><span>devices online on a normal day</span></div>
+<div class="stat"><b>34</b><span>containers on the NAS</span></div>
+<div class="stat hot"><b>0</b><span>ports open to the internet</span></div>
+<div class="stat"><b>6</b><span>cameras recording 24/7</span></div>
+</div>
+</div></header>
+
+<style>
+.gear{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:28px}
+.gear .card h3{margin-bottom:4px}.gear .card .role{color:var(--cyan);font-size:14px;font-weight:600;margin-bottom:10px}
+.split{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;margin-top:40px}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:12px}.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--deep),var(--blue))}.bar.top i{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.bar em{font-style:normal;text-align:right;color:var(--soft)}
+</style>
+<section class="band" id="network"><div class="wrap">
+<h2>One UniFi system, one access point per floor</h2>
+<p class="lead">The house is three floors, so each floor gets its own access point. I reused the Ethernet the builder already ran and added one new run, to my office. The gateway, switches and access points are managed from one UniFi console, and their stats feed my Grafana dashboards.</p>
+<div class="gear" id="gear"></div>
+<div class="split">
+<div>
+<h3>Where about 50 devices connect</h3>
+<p class="muted small">A live snapshot from UniFi. The Wi-Fi 7 access point on the main floor carries almost half the house.</p>
+<div class="bars" id="bars"></div>
+</div>
+<div>
+<h3>Why it's built this way</h3>
+<p><b>Wired where it matters.</b> The NAS, the Pi, the TVs, the receiver, the Xbox, a desktop PC and my desk are all on Ethernet. On the main floor, a small unmanaged switch shares one run between the Wi-Fi 7 access point and the entertainment gear. Wi-Fi is for things that move.</p>
+<p><b>Segmented by what you can trust.</b> Smart-home gear and cameras each get their own VLAN and firewall zone. IoT devices reach the internet and DNS only, and cameras reach only the recorder in the gateway. Phones and laptops can still control both, but nothing in those zones can start a connection back into the home network. The main Wi-Fi runs on 2.4, 5 and 6 GHz, and IoT and cameras share one 2.4 GHz IoT-optimized Wi-Fi with a separate password per VLAN.</p>
+<p><b>Use the wiring that's there.</b> No new holes beyond one cable to the office: each access point sits where a builder-run jack already was, on a wall, a shelf or next to the network panel, instead of on the ceiling. It covers the house, with trade-offs listed below.</p>
+</div>
+</div>
+<figure class="floors"><img src="images/network-map.svg" alt="Floor-by-floor network map. Bottom floor: the internet comes into the UCG Max gateway, the main PoE switch and the Raspberry Pi in the network panel; the switch feeds the U6 Pro and the office switch with the NAS. Main floor: an unmanaged switch, marked for replacement, feeds the U7 Pro XG through a PoE injector plus the wired TV, AV gear, console and PC. Top floor: the U6 In-Wall wires a TV and streaming box. Wi-Fi devices are shown at each access point, colored by VLAN: Main, IoT, Cameras, and a planned Trusted VLAN." loading="lazy"><figcaption class="muted small">Floor by floor. Colors match the VLANs: blue for Main, cyan for IoT, amber for Cameras and violet for the planned Trusted network. The red dashed switch is the one being replaced.</figcaption></figure>
+<div class="trio" id="trio"></div>
+</div>
+</div></section>
+
+<style>
+.floors{margin:44px 0 0}.floors img{width:100%;border-radius:14px;border:1px solid var(--line)}.floors figcaption{margin-top:8px}
+.trio{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:40px}
+.duo{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:28px}
+.duo .card{padding:26px}.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(0,216,240,.12);color:var(--cyan);margin:0 6px 6px 0}
+</style>
+<section class="band alt" id="dns"><div class="wrap">
+<h2>A Raspberry Pi runs DNS and the smart home</h2>
+<p class="lead">Every device on the network asks the Pi for directions. It blocks ads and trackers, keeps lookups private, and points my own app names at the server.</p>
+<div class="duo">
+<div class="card"><h3>Pi-hole + Unbound</h3>
+<p>Pi-hole filters every DNS lookup in the house. Unbound makes it a full recursive resolver, so no outside DNS company sees what we look up. One rule sends every app name under my domain to the NAS, so <code>jellyfin.</code>, <code>grafana.</code> and the rest just work, at home or away.</p>
+<span class="pill">network-wide ad blocking</span><span class="pill">private DNS</span><span class="pill">local app names</span></div>
+<div class="card"><h3>Homebridge</h3>
+<p>Homebridge, on the same Pi, brings devices that don't support Apple Home into it. Everything shows up in the Home app on our phones and Apple TVs. The Pi is monitored like everything else, and its settings are backed up to the NAS every night.</p>
+<span class="pill">Apple Home</span><span class="pill">nightly config backup</span></div>
+</div>
+</div></section>
+
+<style>
+.stacks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:24px}
+.stk{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#0a101b}
+.stk h3{font-size:16px;margin-bottom:4px}.stk p{margin:0;color:var(--soft);font-size:14.5px}
+.spec{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:8px;color:var(--soft);font-size:15px}.spec b{color:var(--ink)}
+</style>
+<section class="band" id="server"><div class="wrap">
+<h2>A 4-bay NAS runs 34 containers in 9 stacks</h2>
+<div class="spec"><span><b>UGREEN DXP4800 Pro</b> on TrueNAS SCALE</span><span><b>2 × WD Red Plus 6 TB</b>, mirrored</span><span><b>Docker Compose</b>, managed in Dockge</span></div>
+<p class="lead" style="margin-top:18px">Every app is a plain Docker Compose file with comments. Secrets live in each stack's environment file, never in the compose files, so the setup is public on GitHub as a template anyone can copy.</p>
+<div class="stacks" id="stacks"></div>
+<img src="images/homepage.jpg" alt="Homepage dashboard showing every app with live stats" style="margin-top:32px;border-radius:14px;border:1px solid var(--line)" loading="lazy">
+<p class="muted small" style="margin-top:8px">Homepage: one page with every app, live numbers and a status dot for each.</p>
+</div></section>
+
+<style>
+.steps{display:grid;gap:14px;margin-top:24px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start}
+.step i{width:44px;height:44px;border-radius:12px;background:rgba(0,120,216,.18);border:1px solid var(--blue);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--cyan)}
+.step p{margin:0}
+</style>
+<section class="band alt" id="access"><div class="wrap">
+<div class="split" style="margin-top:0">
+<div>
+<h2>Nothing is open to the internet</h2>
+<p class="lead">There's no port forwarding at all. Getting to an app from anywhere still feels like a normal website, with real HTTPS and one sign-in.</p>
+</div>
+<div class="steps" id="steps"></div>
+</div>
+</div></section>
+
+<style>
+.shots{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));margin-top:28px}
+.shots img{border-radius:12px;border:1px solid var(--line)}.shots p{margin-top:8px}
+.big{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:28px}
+.big div b{display:block;font-size:34px;font-weight:800;color:var(--cyan);line-height:1.1}.big div span{color:var(--soft);font-size:14.5px}
+</style>
+<section class="band" id="watch"><div class="wrap">
+<h2>If something breaks, my phone knows within a minute</h2>
+<p class="lead">Prometheus and Grafana graph the NAS, every container, DNS, the UniFi network, drive health and the house's power use. Uptime Kuma tests every app once a minute. Problems go to my phone through my own ntfy server.</p>
+<div class="big" id="big"></div>
+<div class="shots">
+<div><img src="images/grafana.jpg" alt="Grafana Home Lab dashboard with NAS, container, DNS and network panels" loading="lazy"><p class="muted small">Grafana: NAS, containers, DNS and the UniFi network on one dashboard.</p></div>
+<div><img src="images/uptime-kuma.jpg" alt="Uptime Kuma list of app checks, all up" loading="lazy"><p class="muted small">Uptime Kuma: every app checked every minute.</p></div>
+</div>
+<div class="split">
+<div><h3>Backups</h3><p>The pool takes snapshots against ransomware and mistakes. Every night, app settings and compose files go off-site to Dropbox; the TrueNAS, Pi-hole and Homebridge settings are saved to the NAS; and the stack files are pushed to a private Git repo. Grafana alerts me if any backup is more than 30 hours old.</p></div>
+<div><h3>Updates</h3><p>Every image is pinned to a version. Small releases install themselves overnight, and major versions only notify me, since those are the ones that change how an app works. The core pieces (gateway access, sign-in, the updater itself) are always updated by hand. On GitHub, Renovate opens a pull request for each update, and CI checks it first.</p></div>
+</div>
+</div></section>
+
+<style>
+.issues{display:grid;gap:14px;margin-top:28px}
+.iss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 28px;padding:18px 20px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;background:#0a101b}
+@media(max-width:700px){.iss{grid-template-columns:minmax(0,1fr)}}
+.iss h3{margin:0;font-size:17px}.iss p{margin:0;color:var(--soft)}.iss p b{color:var(--ink);font-weight:600}
+.lessons{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}
+</style>
+<section class="band alt" id="honest"><div class="wrap">
+<h2>What isn't perfect yet</h2>
+<p class="lead">It's a real house, not a lab bench. Here's where it falls short and what I plan to do about each one.</p>
+<div class="issues" id="issues"></div>
+<h3 style="margin-top:44px">Things that broke, and what I changed</h3>
+<div class="lessons" id="lessons"></div>
+</div></section>
+
+<style>
+.road{display:grid;gap:12px;margin-top:24px}
+.rd{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.rd b{color:var(--cyan);font-size:14px}.rd span{color:var(--ink)}
+@media(max-width:560px){.rd{grid-template-columns:minmax(0,1fr);gap:2px}}
+footer{padding:32px max(5vw,16px);border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+</style>
+<section class="band" id="next"><div class="wrap">
+<h2>What's next</h2>
+<div class="road" id="road"></div>
+<p class="lead" style="margin-top:32px">Want to build one? The network is documented in <a href="https://github.com/DawgHouseLab/home-network">home-network</a>, with every VLAN and firewall rule explained, and the server is a <a href="https://github.com/DawgHouseLab/homelab-stack">free template</a> with a quick-start checklist. Each roadmap phase is tracked there as GitHub issues.</p>
+</div></section>
+
+<footer><div class="wrap"><span><b style="font-family:Silkscreen,monospace;font-weight:400;color:var(--ink)">DawgHouseLab</b> · built and run by David LaFontaine</span><span>Figures are a live snapshot from December 2026.</span></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const gear=[
+ ["UCG Max","Gateway and camera recorder","Firewall, routing, the UniFi console and UniFi Protect, recording to a 512 GB SSD. 2.5 GbE to the internet."],
+ ["USW Ultra 60W","8-port PoE main switch","The core. It sits in the network panel with the gateway and the Pi, and feeds the access points, the Pi and the other switches."],
+ ["Office switch","5-port Flex Mini","The NAS and my desk, on the one cable run I added myself."],
+ ["U7 Pro XG","Wi-Fi 7 access point","Main floor, on furniture in the middle of the house, and the busiest one. It shares a cable with the TV gear through an unmanaged switch, and since that switch has no PoE, a PoE injector powers it."],
+ ["U6 Pro","Wi-Fi 6 access point","Bottom floor, mounted just outside the network panel I cut in."],
+ ["U6 In-Wall","Wi-Fi 6 wall plate","Top floor, swapped into the builder's wall jack. Its built-in Ethernet ports wire up a TV and an Apple TV."]];
+$('gear').innerHTML=gear.map(g=>`<div class="card"><h3>${g[0]}</h3><div class="role">${g[1]}</div><p class="muted small" style="margin:0">${g[2]}</p></div>`).join('');
+const bars=[["U7 Pro XG",23],["U6 In-Wall",9],["U6 Pro",9],["Wired",9]],max=23;
+$('bars').innerHTML=bars.map((b,i)=>`<div class="bar${i?'':' top'}"><span>${b[0]}</span><i style="width:${b[1]/max*100}%"></i><em>${b[1]}</em></div>`).join('');
+const trio=[
+ ["Cameras on UniFi Protect","Six cameras record 24/7 to the gateway: two G3 Instants, a G4 Doorbell Pro and three TP-Link Tapo pet cams (two C120s and a C210) added as third-party cameras. The 512 GB SSD keeps about a week of footage."],
+ ["DNS can't be bypassed","Firewall rules let only the Pi-hole send DNS out to the internet, over IPv4 and IPv6. A device with hard-coded DNS gets rejected, so ad blocking works on smart TVs and gadgets too."],
+ ["IoT and camera VLANs","Each has its own firewall zone. IoT gets the internet plus DNS to the Pi. Cameras get only the gateway recorder, and the Tapos get internet in a reserved range for updates. There's no port forwarding at all."]];
+$('trio').innerHTML=trio.map(t=>`<div class="card"><h3>${t[0]}</h3><p class="muted small" style="margin:0">${t[1]}</p></div>`).join('');
+const stacks=[
+ ["Media","Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, Jellystat, Recyclarr, and qBittorrent sealed inside a VPN (Gluetun) so it has no internet at all if the VPN drops."],
+ ["Cloud","Nextcloud with MariaDB and Redis: my own Dropbox, synced to phone and Mac."],
+ ["Monitoring","Prometheus, Grafana, Uptime Kuma, Loki for logs, plus exporters for the NAS, containers, drives, DNS, HTTPS and UniFi."],
+ ["Network","Nginx Proxy Manager for HTTPS names, Tailscale for remote access."],
+ ["Sign-in","Authelia: one sign-in page, with a passkey, in front of the admin apps."],
+ ["Alerts","ntfy: my own push notifications."],
+ ["Dashboard","Homepage: every app on one page."],
+ ["Tools","What's Up Docker for updates, plus nightly config and Git backups."],
+ ["Energy","Whole-home power from a Sense monitor, priced by time-of-use rate."]];
+$('stacks').innerHTML=stacks.map(s=>`<div class="stk"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+const steps=[
+ ["Real HTTPS without exposing anything","A wildcard Let's Encrypt certificate is issued through the Cloudflare DNS API, so the domain needs no public records."],
+ ["The same names everywhere","At home, Pi-hole sends app names to the NAS. Away, Tailscale carries DNS back to the Pi, and the phone only turns it on when it leaves home Wi-Fi."],
+ ["One sign-in for admin apps","Authelia asks for a password and a passkey (Face ID or Touch ID) once a month per device. Media apps keep their own logins for the TV apps."],
+ ["No back doors","The gateway has zero port-forwarding rules. The VPN on the NAS is used only by the download client."]];
+$('steps').innerHTML=steps.map((s,i)=>`<div class="step"><i>${i+1}</i><div><h3 style="margin-bottom:4px">${s[0]}</h3><p class="muted">${s[1]}</p></div></div>`).join('');
+const big=[["27","metrics targets scraped"],["18","apps checked every minute"],["2 weeks","of searchable logs"],["30 h","before a missed backup alerts"]];
+$('big').innerHTML=big.map(b=>`<div><b>${b[0]}</b><span>${b[1]}</span></div>`).join('');
+const issues=[
+ ["Devices still moving to their VLANs","<b>Gap:</b> the IoT and camera VLANs and their firewall rules are built, but most smart devices are still on the main Wi-Fi until each one is re-paired. Personal devices also still share a network with the gateway, switches and server. <b>Plan:</b> finish moving devices one by one, then split the main network into Management and Trusted VLANs once the living-room switch is replaced."],
+ ["DNS has one point of failure","<b>Gap:</b> if the Pi goes down, so does DNS for the whole house. <b>Plan:</b> a second Pi-hole on a Raspberry Pi 3 that syncs automatically; in progress."],
+ ["No UPS","<b>Gap:</b> the NAS and network are on a power strip, so an outage is a hard shutdown. <b>Plan:</b> a small UPS that tells the NAS to shut down cleanly."],
+ ["Off-site backup covers settings, not files","<b>Gap:</b> Dropbox only has room for app settings and compose files. Personal files rely on local snapshots and a mirrored pool. <b>Plan:</b> encrypted cloud storage if the files ever can't be replaced."],
+ ["An unmanaged switch in the middle","<b>Gap:</b> the Wi-Fi 7 access point and all the entertainment gear share one 1 GbE cable through a switch UniFi can't see or control, and the access point needs its own PoE injector because that switch can't power it. The access point has a 10 GbE port but runs at 1 GbE, and those devices show up in UniFi as if they were on the main switch. <b>Plan:</b> swap it for a managed UniFi PoE switch (a Lite 8 PoE does it), which powers the access point and lets each device get its own VLAN."],
+ ["Access points go where the jacks are","<b>Gap:</b> the access points sit low, at existing jacks and on furniture, not on ceilings where coverage is best. UniFi's Wi-Fi check puts connection success at 93% and flags access point density, and the two Wi-Fi cameras inside windows get a weak signal, so video drops now and then. <b>Plan:</b> keep them where they are. Clean ceiling runs would take too much drywall work, so coverage gets tuned in place instead."],
+ ["16 GB of RAM","<b>Gap:</b> enough for 34 containers, but not for virtual machines. <b>Plan:</b> 32 GB, then a Windows test VM."]];
+$('issues').innerHTML=issues.map(s=>`<div class="iss"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+const lessons=[
+ ["An auto-update changed a login overnight","The updater jumped itself to a new major version, which changed its login. Now only small releases install themselves, and majors just notify me."],
+ ["The sign-in system blocked an app's own login","Authelia was reading the app's login header as an attempt to sign in to Authelia. Limiting Authelia to its session cookie fixed it."],
+ ["A backup check paused my backups","My own secret-leak check flagged a harmless line and stopped the Git backup for a day. I made the check smarter, and a 30-hour alert now catches any stalled backup."]];
+$('lessons').innerHTML=lessons.map(s=>`<div class="card"><h3>${s[0]}</h3><p class="muted small" style="margin:0">${s[1]}</p></div>`).join('');
+const road=[["✅ Phase 1","Segmentation built: IoT and Cameras VLANs, firewall zones, DNS that can't be bypassed"],["Phase 2 · now","Move smart devices and cameras onto their VLANs one at a time, with a separate Wi-Fi password per VLAN. The unused Teleport VPN is already removed"],["Phase 3 · next","Hardware: a managed UniFi PoE switch for the main floor, a UPS, and a backup Pi-hole that syncs automatically (in progress)"],["Phase 4 · then","Split the main network into Management and Trusted VLANs, once the new switch can carry them"],["Lab","A Grafana wall screen, a RAM upgrade to 32 GB, then a Windows test VM"]];
+$('road').innerHTML=road.map(r=>`<div class="rd"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
