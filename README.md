@@ -33,7 +33,7 @@ network, and it's honest about what isn't done yet.
 
 ## The network at a glance
 
-<p align="center"><img src="assets/topology.svg" alt="Network diagram by floor. Bottom floor: the internet comes into a UCG Max gateway and a USW Ultra 60W PoE switch in the network panel, which feed a U6 Pro access point, a Raspberry Pi running Pi-hole and Homebridge, and an office USW Flex Mini switch with the TrueNAS server. Main floor: an unmanaged switch feeds a U7 Pro XG access point through a PoE injector, plus a TV, receiver, Xbox and PC. Top floor: a U6 In-Wall access point whose built-in ports wire a TV and Apple TV. Away from home, a phone or laptop reaches the NAS over Tailscale." width="100%"></p>
+<p align="center"><img src="assets/topology.svg" alt="Network diagram by floor. Bottom floor: the internet comes into a UCG Max gateway and a USW Ultra 60W PoE switch in the garage network panel, alongside a Raspberry Pi running Pi-hole and Homebridge. The switch feeds a U6 Pro access point and an office USW Flex Mini switch with the TrueNAS server. Main floor: an unmanaged switch feeds a U7 Pro XG access point through a PoE injector, plus a TV, receiver, Xbox and PC. Top floor: a U6 In-Wall access point whose built-in ports wire a TV and Apple TV. Away from home, a phone or laptop reaches the NAS over Tailscale." width="100%"></p>
 
 | Gear | Role |
 |---|---|
