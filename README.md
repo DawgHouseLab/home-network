@@ -35,17 +35,45 @@ network, and it's honest about what isn't done yet.
 
 ```mermaid
 flowchart TB
-  NET[Internet] --> GW[UCG Max gateway<br/>firewall · routing · Protect recorder]
-  GW --> SW[Main switch<br/>USW Ultra 60W · PoE]
-  SW --> AP1[U6 Pro<br/>bottom floor]
-  SW --> UM[Unmanaged switch<br/>main floor]
-  UM --> AP2[U7 Pro XG<br/>main floor · PoE injector]
-  UM --> AV[TVs · receiver · Xbox · PC]
-  SW --> AP3[U6 In-Wall<br/>top floor]
-  SW --> PI[Raspberry Pi<br/>Pi-hole + Unbound · Homebridge]
-  SW --> OF[Office switch<br/>USW Flex Mini]
-  OF --> NAS[TrueNAS server<br/>see homelab-stack]
-  PHONE[Phone away from home] -. Tailscale .-> NAS
+  NET@{ shape: cloud, label: "Internet" }
+  PHONE@{ shape: stadium, label: "📱 Phone or laptop<br/>away from home" }
+  GW[["UCG Max gateway<br/>firewall · routing · Protect recorder"]]
+  SW[["Main switch<br/>USW Ultra 60W · PoE"]]
+  OF[["Office switch<br/>USW Flex Mini"]]
+  UM["Unmanaged switch<br/>main floor"]
+  AP1(["📶 U6 Pro<br/>bottom floor"])
+  AP2(["📶 U7 Pro XG<br/>main floor · PoE injector"])
+  AP3(["📶 U6 In-Wall<br/>top floor"])
+  AV["TVs · receiver · Xbox · PC"]
+  TV2["TV · Apple TV"]
+  PI@{ shape: rounded, label: "Raspberry Pi<br/>Pi-hole + Unbound · Homebridge" }
+  NAS@{ shape: cyl, label: "TrueNAS server<br/>see homelab-stack" }
+
+  NET --> GW --> SW
+  SW --> AP1
+  SW --> UM
+  UM --> AP2
+  UM --> AV
+  SW --> AP3
+  AP3 -- in-wall ports --> TV2
+  SW --> PI
+  SW --> OF --> NAS
+  PHONE -. Tailscale .-> NAS
+
+  classDef cloud fill:#0d1320,stroke:#00d8f0,color:#e8f7ff,stroke-width:2px
+  classDef core fill:#0030a8,stroke:#00d8f0,color:#ffffff,stroke-width:2px
+  classDef ap fill:#0d1320,stroke:#0078d8,color:#e8f7ff,stroke-width:2px
+  classDef server fill:#0d1320,stroke:#00d8f0,color:#e8f7ff
+  classDef client fill:#111b2c,stroke:#5a6b80,color:#c8d6e5
+  classDef weak fill:#111b2c,stroke:#ffb547,color:#ffe2b0,stroke-dasharray:4 3
+  classDef remote fill:#0d1320,stroke:#9fb4c8,color:#e8f7ff,stroke-dasharray:4 3
+  class NET cloud
+  class GW,SW,OF core
+  class AP1,AP2,AP3 ap
+  class PI,NAS server
+  class AV,TV2 client
+  class UM weak
+  class PHONE remote
 ```
 
 | Gear | Role |
@@ -102,7 +130,7 @@ flowchart LR
 - **Devices are still moving.** The IoT and camera VLANs and their rules are built, and devices are being re-paired onto them one at a time.
 - **One flat network for everything else.** Personal devices still share VLAN 1 with the network gear and the server, until the [Management/Trusted split](https://github.com/DawgHouseLab/home-network/issues/2).
 - **An unmanaged switch on the main floor.** UniFi can't see or VLAN the devices behind it, and the Wi-Fi 7 AP needs a separate PoE injector.
-- **Access points sit low.** They're at existing jacks and on furniture, not on ceilings, and UniFi's Wi-Fi check flags access point density.
+- **Access points sit low, by design.** They stay at the builder's jacks and on furniture. Running clean cable to the ceilings would take too much drywall work, so coverage gets tuned in place instead, and UniFi's Wi-Fi check still flags access point density.
 - **DNS depends on one Pi.** A second Pi-hole is planned.
 - **No UPS.**
 
