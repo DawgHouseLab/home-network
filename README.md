@@ -33,48 +33,7 @@ network, and it's honest about what isn't done yet.
 
 ## The network at a glance
 
-```mermaid
-flowchart TB
-  NET@{ shape: cloud, label: "Internet" }
-  PHONE@{ shape: stadium, label: "📱 Phone or laptop<br/>away from home" }
-  GW[["UCG Max gateway<br/>firewall · routing · Protect recorder"]]
-  SW[["Main switch<br/>USW Ultra 60W · PoE"]]
-  OF[["Office switch<br/>USW Flex Mini"]]
-  UM["Unmanaged switch<br/>main floor"]
-  AP1(["📶 U6 Pro<br/>bottom floor"])
-  AP2(["📶 U7 Pro XG<br/>main floor · PoE injector"])
-  AP3(["📶 U6 In-Wall<br/>top floor"])
-  AV["TVs · receiver · Xbox · PC"]
-  TV2["TV · Apple TV"]
-  PI@{ shape: rounded, label: "Raspberry Pi<br/>Pi-hole + Unbound · Homebridge" }
-  NAS@{ shape: cyl, label: "TrueNAS server<br/>see homelab-stack" }
-
-  NET --> GW --> SW
-  SW --> AP1
-  SW --> UM
-  UM --> AP2
-  UM --> AV
-  SW --> AP3
-  AP3 -- in-wall ports --> TV2
-  SW --> PI
-  SW --> OF --> NAS
-  PHONE -. Tailscale .-> NAS
-
-  classDef cloud fill:#0d1320,stroke:#00d8f0,color:#e8f7ff,stroke-width:2px
-  classDef core fill:#0030a8,stroke:#00d8f0,color:#ffffff,stroke-width:2px
-  classDef ap fill:#0d1320,stroke:#0078d8,color:#e8f7ff,stroke-width:2px
-  classDef server fill:#0d1320,stroke:#00d8f0,color:#e8f7ff
-  classDef client fill:#111b2c,stroke:#5a6b80,color:#c8d6e5
-  classDef weak fill:#111b2c,stroke:#ffb547,color:#ffe2b0,stroke-dasharray:4 3
-  classDef remote fill:#0d1320,stroke:#9fb4c8,color:#e8f7ff,stroke-dasharray:4 3
-  class NET cloud
-  class GW,SW,OF core
-  class AP1,AP2,AP3 ap
-  class PI,NAS server
-  class AV,TV2 client
-  class UM weak
-  class PHONE remote
-```
+<p align="center"><img src="assets/topology.svg" alt="Network diagram by floor. Bottom floor: the internet comes into a UCG Max gateway and a USW Ultra 60W PoE switch in the network panel, which feed a U6 Pro access point, a Raspberry Pi running Pi-hole and Homebridge, and an office USW Flex Mini switch with the TrueNAS server. Main floor: an unmanaged switch feeds a U7 Pro XG access point through a PoE injector, plus a TV, receiver, Xbox and PC. Top floor: a U6 In-Wall access point whose built-in ports wire a TV and Apple TV. Away from home, a phone or laptop reaches the NAS over Tailscale." width="100%"></p>
 
 | Gear | Role |
 |---|---|
