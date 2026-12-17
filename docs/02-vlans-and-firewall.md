@@ -25,7 +25,7 @@ Custom rules sit above UniFi's built-in ones, and within a zone pair they're che
 | 1 | Allow Main to IoT | Internal | IoT | Any | Allow (+ return traffic) |
 | 2 | Allow Main to Cameras | Internal | Cameras | Any | Allow (+ return traffic) |
 | 3 | Allow IoT DNS to Pi-hole | IoT | Internal | Pi-hole, TCP/UDP 53 | Allow |
-| 4 | Allow Cameras DNS to Pi-hole | Cameras | Internal | Pi-hole, TCP/UDP 53 | Allow |
+| 4 | Allow Camera DNS to Pi-hole | Cameras | Internal | Pi-hole, TCP/UDP 53 | Allow |
 | 5 | Block IoT DNS Bypass | IoT | External | TCP/UDP 53, 853 | Reject |
 | 6 | Block Cameras DNS Bypass | Cameras | External | TCP/UDP 53, 853 | Reject |
 | 7 | Allow Tapo Internet | Cameras (reserved range) | External | Any | Allow |
