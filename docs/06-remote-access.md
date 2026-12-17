@@ -14,8 +14,8 @@ can reach everything at home, not just the NAS.
 ### Why not UniFi Teleport or the built-in VPN server?
 
 They work fine. Tailscale was already running for the NAS, works the same on every device, and
-doesn't need the gateway to accept anything from outside. I tested Teleport and left it on, so
-turning it off is on the list: there should be only one way in.
+doesn't need the gateway to accept anything from outside. I tested Teleport, then removed it,
+so there's only one way in.
 
 ## Admin access
 
