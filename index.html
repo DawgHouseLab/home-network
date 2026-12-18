@@ -151,10 +151,10 @@ section[id],header[id]{scroll-margin-top:72px}
 <h3>Why it's built this way</h3>
 <p><b>Wired where it matters.</b> The NAS, the Pi, the TVs, the receiver, the Xbox, a desktop PC and my desk are all on Ethernet. On the main floor, a small unmanaged switch shares one run between the Wi-Fi 7 access point and the entertainment gear. Wi-Fi is for things that move.</p>
 <p><b>Segmented by what you can trust.</b> Smart-home gear and cameras each get their own VLAN and firewall zone. IoT devices reach the internet and DNS only, and cameras reach only the recorder in the gateway. Phones and laptops can still control both, but nothing in those zones can start a connection back into the home network. The main Wi-Fi runs on 2.4, 5 and 6 GHz, and IoT and cameras share one 2.4 GHz IoT-optimized Wi-Fi with a separate password per VLAN.</p>
-<p><b>Use the wiring that's there.</b> No new holes beyond one cable to the office: each access point sits where a builder-run jack already was, on a wall, a shelf or next to the network panel, instead of on the ceiling. It covers the house, with trade-offs listed below.</p>
+<p><b>Use the wiring that's there.</b> No new holes beyond one cable to the office: each access point sits where a builder-run jack already was, on a wall, a shelf or next to the network panel. One per floor covers the whole house.</p>
 </div>
 </div>
-<figure class="floors"><img src="images/network-map.svg?v=2" alt="Floor-by-floor network map. Bottom floor: fiber comes in through the ISP gateway in passthrough mode, then into the UCG Max gateway, the main PoE switch and the Raspberry Pi in the network panel; the switch feeds the U6 Pro and the office switch with the NAS. Main floor: an unmanaged switch, marked for replacement, feeds the U7 Pro XG through a PoE injector plus the wired TV, AV gear, console and PC. Top floor: the U6 In-Wall wires a TV and streaming box. Wi-Fi devices are shown at each access point, colored by VLAN: Main, IoT, Cameras, and a planned Trusted VLAN." loading="lazy"><figcaption class="muted small">Floor by floor. Colors match the VLANs: blue for Main, cyan for IoT, amber for Cameras and violet for the planned Trusted network. The red dashed switch is the one being replaced.</figcaption></figure>
+<figure class="floors"><a href="images/network-map.svg?v=2" aria-label="Open the full-size network map"><img src="images/network-map.svg?v=2" alt="Floor-by-floor network map. Bottom floor: fiber comes in through the ISP gateway in passthrough mode, then into the UCG Max gateway, the main PoE switch and the Raspberry Pi in the network panel; the switch feeds the U6 Pro and the office switch with the NAS. Main floor: an unmanaged switch, marked for replacement, feeds the U7 Pro XG through a PoE injector plus the wired TV, AV gear, console and PC. Top floor: the U6 In-Wall wires a TV and streaming box. Wi-Fi devices are shown at each access point, colored by VLAN: Main, IoT, Cameras, and a planned Trusted VLAN." loading="lazy"></a><figcaption class="muted small">Floor by floor. Colors match the VLANs: blue for Main, cyan for IoT, amber for Cameras and violet for the planned Trusted network. The red dashed switch is the one being replaced.</figcaption></figure>
 <div class="trio" id="trio"></div>
 </div>
 </div></section>
@@ -275,6 +275,20 @@ footer .btn.gh:hover,footer .btn.gh:focus-visible{border-color:var(--cyan)}
 footer .upd{color:var(--soft);font-size:13px}
 footer .wrap{align-items:center}
 
+
+nav .links a{flex:0 0 auto}
+.floors a{display:block}
+@media(max-width:700px){
+ .band{padding-block:36px}
+ .lead{font-size:16.5px}
+ h1{font-size:34px!important;line-height:1.1}
+ .card,.fix{padding:16px 18px}
+ .fix dl{gap:6px 10px}.fix dd{font-size:13.5px}
+ .skills{gap:6px}.skills li{font-size:12px;padding:5px 10px}
+ .iss{padding:14px 16px}
+ .floors figcaption::after{content:" Tap the map to zoom in."}
+ nav{padding:8px 14px}nav .links a{padding:6px 12px;font-size:13.5px}
+}
 </style>
 <section class="band alt" id="next"><div class="wrap">
 <h2>What's next</h2>
@@ -331,8 +345,7 @@ const issues=[
  ["No UPS","<b>Gap:</b> the NAS and network are on a power strip, so an outage is a hard shutdown. <b>Plan:</b> a small UPS that tells the NAS to shut down cleanly."],
  ["Off-site backup covers settings, not files","<b>Gap:</b> Dropbox only has room for app settings and compose files. Personal files rely on local snapshots and a mirrored pool. <b>Plan:</b> encrypted cloud storage if the files ever can't be replaced."],
  ["An unmanaged switch in the middle","<b>Gap:</b> the Wi-Fi 7 access point and all the entertainment gear share one 1 GbE cable through a switch UniFi can't see or control, and the access point needs its own PoE injector because that switch can't power it. The access point has a 10 GbE port but runs at 1 GbE, and those devices show up in UniFi as if they were on the main switch. <b>Plan:</b> swap it for a managed UniFi PoE switch (a Lite 8 PoE does it), which powers the access point and lets each device get its own VLAN."],
- ["Access points go where the jacks are","<b>Gap:</b> the access points sit low, at existing jacks and on furniture, not on ceilings where coverage is best. UniFi's Wi-Fi check puts connection success at 93% and flags access point density, and the two Wi-Fi cameras inside windows get a weak signal, so video drops now and then. <b>Plan:</b> keep them where they are. Clean ceiling runs would take too much drywall work, so coverage gets tuned in place instead."],
- ["16 GB of RAM","<b>Gap:</b> enough for 34 containers, but not for virtual machines. <b>Plan:</b> 32 GB, then a Windows test VM."]];
+ ["8 GB of RAM","<b>Gap:</b> it runs all 34 containers at about two-thirds full, but leaves no room for virtual machines. <b>Plan:</b> 32 GB, then a Windows test VM."]];
 $('issues').innerHTML=issues.map(s=>`<div class="iss"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
 const fixes=[['An auto-update changed a login overnight', "The container updater's own login stopped working one morning.", 'It had updated itself to a new major version, which renamed the login settings.', 'Moved the login to the new settings, and limited automatic installs to minor and patch releases. Majors now just send a phone alert, and the updater, proxy and sign-in system never update themselves.', "Infrastructure shouldn't upgrade its own major version unattended."], ["The sign-in system blocked an app's own login", "After adding single sign-on, one app's login page kept failing even with the right password.", "Authelia was reading the app's login header as an attempt to sign in to Authelia itself, and rejecting it.", "Limited Authelia to its session cookie on that route, so the app's own header passes straight through.", 'When two auth layers stack, check which one is actually answering.'], ['"Local only" didn’t mean local behind the proxy', 'An app set to skip its login on the home network still asked for a password at home.', 'Behind the reverse proxy, every request carries a forwarded header, so the app treated all traffic as remote.', 'Switched the app to trust the sign-in system in front of it (external auth), so Authelia handles every login once.', "Know what an app actually sees after the proxy, not what you'd expect."], ["A pinned version that didn't exist", 'One monitoring container failed to start after pinning every app to a fixed version.', 'The version I pinned was published on one registry but not on the registry the image actually comes from.', "Checked that registry's real list of tags and pinned the newest one it had. The template got the same fix.", 'Verify a tag against the registry you pull from.'], ['IPv6 almost locked DNS out', "After turning on IPv6, the Pi couldn't resolve over IPv6 and the IPv6 test stopped at 9 out of 10.", 'The new "block DNS bypass" rule for IPv6 also blocked the Pi, and Unbound had cached the failed lookups.', 'Added an allow rule for the Pi above the block rule, then restarted Unbound to clear its cache. The test now scores 10/10.', 'Firewall rule order matters, and caches can hide a fix.'], ['A safety check paused my backups', 'The nightly Git backup of my configs quietly stopped for a day.', 'My own secret-leak check flagged a harmless line and blocked the push, exactly as designed, but nothing told me.', 'Made the check smarter about that pattern and added an alert if any backup is more than 30 hours old.', 'Monitor the monitors. A silent failure is the worst kind.']];
 $('fixlist').innerHTML=fixes.map(f=>`<article class="fix"><h3>${f[0]}</h3><dl><dt>Symptom</dt><dd>${f[1]}</dd><dt>Cause</dt><dd>${f[2]}</dd><dt>Fix</dt><dd>${f[3]}</dd><dt>Lesson</dt><dd class="ls">${f[4]}</dd></dl></article>`).join('');
