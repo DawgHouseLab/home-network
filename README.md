@@ -21,7 +21,8 @@ zone-based firewall rules, Pi-hole DNS that can't be bypassed, and Homebridge fo
 
 - **Network segmentation:** separate IoT and camera VLANs, each in its own firewall zone, with a Management/Trusted split planned.
 - **Least-privilege firewall policy:** 8 ordered zone rules. Trusted devices can reach in; nothing in IoT or Cameras can start a connection back.
-- **DNS security:** recursive DNS with Pi-hole and Unbound, and rules that stop devices from bypassing it.
+- **DNS security:** recursive DNS with Pi-hole and Unbound, and rules that stop devices from bypassing it, over IPv4 and IPv6.
+- **Dual-stack internet:** the ISP gateway in passthrough (no double NAT), with IPv6 prefix delegation and a 10/10 IPv6 test score.
 - **Zero open ports:** remote access only over Tailscale. No port forwards and no exposed VPN.
 - **Mixed-vendor integration:** third-party cameras in UniFi Protect, and non-HomeKit devices in Apple Home through Homebridge.
 - **Documentation and planning:** every decision written down, with known gaps tracked as issues on a phased roadmap.
@@ -33,7 +34,7 @@ network, and it's honest about what isn't done yet.
 
 ## The network at a glance
 
-<p align="center"><img src="assets/network-map.svg?v=5" alt="Network diagram by floor. Bottom floor: the internet comes into a UCG Max gateway and a USW Ultra 60W PoE switch in the garage network panel, alongside a Raspberry Pi running Pi-hole and Homebridge. The switch feeds a U6 Pro access point and an office USW Flex Mini switch with the TrueNAS server. Main floor: an unmanaged switch feeds a U7 Pro XG access point through a PoE injector, plus wired TV, AV gear, a console and a PC. Top floor: a U6 In-Wall access point whose built-in ports wire a TV and streaming box. Round icons around each access point show the kinds of Wi-Fi devices it serves: phones, laptops, smart plugs, lights and cameras. Below the house, about 50 devices are grouped by VLAN: Main (VLAN 1) for phones, laptops, TVs, consoles and servers; IoT (VLAN 20) for about 25 smart devices that are moving over; Cameras (VLAN 30) for 3 UniFi and 3 Tapo cameras; and a planned Trusted VLAN 10. Away from home, a phone or laptop reaches the NAS over Tailscale." width="100%"></p>
+<p align="center"><img src="assets/network-map.svg?v=6" alt="Network diagram by floor. Bottom floor: fiber comes in through the ISP gateway in passthrough mode, then into a UCG Max gateway and a USW Ultra 60W PoE switch in the garage network panel, alongside a Raspberry Pi running Pi-hole and Homebridge. The switch feeds a U6 Pro access point and an office USW Flex Mini switch with the TrueNAS server. Main floor: an unmanaged switch feeds a U7 Pro XG access point through a PoE injector, plus wired TV, AV gear, a console and a PC. Top floor: a U6 In-Wall access point whose built-in ports wire a TV and streaming box. Round icons around each access point show the kinds of Wi-Fi devices it serves: phones, laptops, smart plugs, lights and cameras. Below the house, about 50 devices are grouped by VLAN: Main (VLAN 1) for phones, laptops, TVs, consoles and servers; IoT (VLAN 20) for about 25 smart devices that are moving over; Cameras (VLAN 30) for 3 UniFi and 3 Tapo cameras; and a planned Trusted VLAN 10. Away from home, a phone or laptop reaches the NAS over Tailscale." width="100%"></p>
 
 | Gear | Role |
 |---|---|
@@ -64,6 +65,7 @@ those zones can start a connection back. There is no port forwarding at all.
 4. **[DNS with Pi-hole](docs/04-dns-pihole.md)**: recursive DNS, local app names, and blocking DNS bypass
 5. **[Smart home and cameras](docs/05-smart-home-and-cameras.md)**: Homebridge, HomeKit across VLANs, Protect with third-party cameras
 6. **[Remote access](docs/06-remote-access.md)**: Tailscale instead of open ports or the gateway's built-in VPN
+7. **[Internet and IPv6](docs/07-internet-and-ipv6.md)**: the ISP gateway in passthrough, and IPv6 without a way around Pi-hole
 
 ## Roadmap
 
@@ -81,7 +83,7 @@ flowchart LR
 |---|---|---|---|
 | **1. Segmentation built** | ✅ Done | IoT (VLAN 20) and Cameras (VLAN 30) networks, IoT and Cameras firewall zones, 8 ordered rules, Pi-hole-only DNS with bypass blocked, camera internet limited to the third-party cameras that need updates | [#1](https://github.com/DawgHouseLab/home-network/issues/1) |
 | **2. Move devices** | 🔄 In progress | Private pre-shared keys (PPSK) on the IoT Wi-Fi so one network name serves both VLANs; re-pair about 25 smart devices one at a time; fixed addresses for the cameras; ~~turn off the unused built-in VPN~~ ✅ | [#5](https://github.com/DawgHouseLab/home-network/issues/5), [#6](https://github.com/DawgHouseLab/home-network/issues/6) |
-| **3. Hardware upgrades** | 🛒 Planned | Replace the main-floor unmanaged switch with a UniFi PoE switch (also retires the PoE injector); add a UPS for the gateway, switch, Pi and NAS; add a second Pi-hole on a Raspberry Pi 3 | [#3](https://github.com/DawgHouseLab/home-network/issues/3), [#7](https://github.com/DawgHouseLab/home-network/issues/7), [#4](https://github.com/DawgHouseLab/home-network/issues/4) |
+| **3. Hardware upgrades** | 🛒 Planned | Replace the main-floor unmanaged switch with a UniFi PoE switch (also retires the PoE injector); add a UPS for the gateway, switch, Pi and NAS; add a second Pi-hole on a Raspberry Pi 3; move the panel gear into a 10-inch rack (spring) | [#3](https://github.com/DawgHouseLab/home-network/issues/3), [#7](https://github.com/DawgHouseLab/home-network/issues/7), [#4](https://github.com/DawgHouseLab/home-network/issues/4), [#8](https://github.com/DawgHouseLab/home-network/issues/8) |
 | **4. Management / Trusted split** | 🔒 After phase 3 | Keep network gear, the NAS and the Pi on VLAN 1 as Management; move phones, laptops, TVs and consoles to a new Trusted VLAN 10 with only the access they need | [#2](https://github.com/DawgHouseLab/home-network/issues/2) |
 
 ## What isn't perfect yet
