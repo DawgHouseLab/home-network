@@ -51,7 +51,7 @@ section[id],header[id]{scroll-margin-top:72px}
 @media(max-width:900px){nav .wrap{flex-wrap:wrap;gap:10px}.logo{margin-right:auto}nav .links{order:3;width:100%}nav .gh span{display:none}}
 </style>
 <nav><div class="wrap"><a class="logo" href="#top">DawgHouse<b>Lab</b></a>
-<div class="links" id="navlinks"><a href="#network">Network</a><a href="#dns">DNS &amp; Home</a><a href="#server">Server</a><a href="#access">Remote access</a><a href="#watch">Monitoring</a><a href="#honest">Gaps</a><a href="#next">Roadmap</a></div>
+<div class="links" id="navlinks"><a href="#network">Network</a><a href="#dns">DNS &amp; Home</a><a href="#server">Server</a><a href="#access">Remote access</a><a href="#watch">Monitoring</a><a href="#fixes">Fixes</a><a href="#honest">Gaps</a><a href="#next">Roadmap</a></div>
 <a class="gh" href="https://github.com/DawgHouseLab/home-network" aria-label="View on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a></div><i class="prog" id="prog"></i></nav>
 
 <style>
@@ -80,6 +80,7 @@ section[id],header[id]{scroll-margin-top:72px}
 <h1>My home network, end to end</h1>
 <p class="lead">Everything between the internet and the TV: a UniFi network, a Raspberry Pi running DNS and the smart home, and a TrueNAS server with 34 containers. I designed, built and monitor all of it myself, and wrote down what still isn't right.</p>
 <p class="by">David LaFontaine · IT professional · <a href="https://www.linkedin.com/in/daviddlafo/">LinkedIn</a> · on GitHub: <a href="https://github.com/DawgHouseLab/home-network">the network</a> and <a href="https://github.com/DawgHouseLab/homelab-stack">the server template</a></p>
+<ul class="skills" aria-label="Skills shown"><li>Network segmentation (VLANs)</li><li>Zone-based firewall</li><li>UniFi</li><li>DNS: Pi-hole + Unbound</li><li>IPv6</li><li>Docker &amp; Compose</li><li>TrueNAS</li><li>Reverse proxy &amp; HTTPS</li><li>SSO &amp; passkeys</li><li>Prometheus &amp; Grafana</li><li>Logging (Loki)</li><li>Alerting</li><li>Backups</li><li>Git &amp; GitHub</li><li>Documentation</li></ul>
 </div>
 <svg id="map" viewBox="0 0 720 570" role="img" aria-label="Network diagram: internet to the UCG Max gateway and main PoE switch, which feeds two access points, an unmanaged switch with the Wi-Fi 7 access point and the TV gear, the Raspberry Pi and the office switch with the NAS; phones reach home through a Tailscale tunnel">
 <defs>
@@ -232,18 +233,30 @@ section[id],header[id]{scroll-margin-top:72px}
 </div></section>
 
 <style>
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.skills li{font-size:13px;font-weight:500;color:var(--ink);padding:6px 12px;border-radius:99px;border:1px solid rgba(0,216,240,.35);background:rgba(0,120,216,.12)}
+.fixes{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:28px}
+.fix{background:#0a101b;border:1px solid var(--line);border-top:3px solid var(--cyan);border-radius:14px;padding:20px 22px}
+.fix h3{margin:0 0 12px;font-size:17px}
+.fix dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;margin:0}
+.fix dt{font-family:Silkscreen,monospace;font-size:10px;letter-spacing:1px;color:var(--cyan);padding-top:4px;text-transform:uppercase}
+.fix dd{margin:0;color:var(--soft);font-size:14px;line-height:1.5}
+.fix dd.ls{color:var(--ink);font-weight:600}
 .issues{display:grid;gap:14px;margin-top:28px}
 .iss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 28px;padding:18px 20px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;background:#0a101b}
 @media(max-width:700px){.iss{grid-template-columns:minmax(0,1fr)}}
 .iss h3{margin:0;font-size:17px}.iss p{margin:0;color:var(--soft)}.iss p b{color:var(--ink);font-weight:600}
-.lessons{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}
+
 </style>
-<section class="band alt" id="honest"><div class="wrap">
+<section class="band alt" id="fixes"><div class="wrap">
+<h2>Things that broke, and how I fixed them</h2>
+<p class="lead">Every one of these happened while building this. Each one changed how the lab is set up, so it can't happen the same way twice.</p>
+<div class="fixes" id="fixlist"></div>
+</div></section>
+<section class="band" id="honest"><div class="wrap">
 <h2>What isn't perfect yet</h2>
 <p class="lead">It's a real house, not a lab bench. Here's where it falls short and what I plan to do about each one.</p>
 <div class="issues" id="issues"></div>
-<h3 style="margin-top:44px">Things that broke, and what I changed</h3>
-<div class="lessons" id="lessons"></div>
 </div></section>
 
 <style>
@@ -263,7 +276,7 @@ footer .upd{color:var(--soft);font-size:13px}
 footer .wrap{align-items:center}
 
 </style>
-<section class="band" id="next"><div class="wrap">
+<section class="band alt" id="next"><div class="wrap">
 <h2>What's next</h2>
 <div class="road" id="road"></div>
 <p class="lead" style="margin-top:32px">Want to build one? The network is documented in <a href="https://github.com/DawgHouseLab/home-network">home-network</a>, with every VLAN and firewall rule explained, and the server is a <a href="https://github.com/DawgHouseLab/homelab-stack">free template</a> with a quick-start checklist. Each roadmap phase is tracked there as GitHub issues.</p>
@@ -321,11 +334,8 @@ const issues=[
  ["Access points go where the jacks are","<b>Gap:</b> the access points sit low, at existing jacks and on furniture, not on ceilings where coverage is best. UniFi's Wi-Fi check puts connection success at 93% and flags access point density, and the two Wi-Fi cameras inside windows get a weak signal, so video drops now and then. <b>Plan:</b> keep them where they are. Clean ceiling runs would take too much drywall work, so coverage gets tuned in place instead."],
  ["16 GB of RAM","<b>Gap:</b> enough for 34 containers, but not for virtual machines. <b>Plan:</b> 32 GB, then a Windows test VM."]];
 $('issues').innerHTML=issues.map(s=>`<div class="iss"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
-const lessons=[
- ["An auto-update changed a login overnight","The updater jumped itself to a new major version, which changed its login. Now only small releases install themselves, and majors just notify me."],
- ["The sign-in system blocked an app's own login","Authelia was reading the app's login header as an attempt to sign in to Authelia. Limiting Authelia to its session cookie fixed it."],
- ["A backup check paused my backups","My own secret-leak check flagged a harmless line and stopped the Git backup for a day. I made the check smarter, and a 30-hour alert now catches any stalled backup."]];
-$('lessons').innerHTML=lessons.map(s=>`<div class="card"><h3>${s[0]}</h3><p class="muted small" style="margin:0">${s[1]}</p></div>`).join('');
+const fixes=[['An auto-update changed a login overnight', "The container updater's own login stopped working one morning.", 'It had updated itself to a new major version, which renamed the login settings.', 'Moved the login to the new settings, and limited automatic installs to minor and patch releases. Majors now just send a phone alert, and the updater, proxy and sign-in system never update themselves.', "Infrastructure shouldn't upgrade its own major version unattended."], ["The sign-in system blocked an app's own login", "After adding single sign-on, one app's login page kept failing even with the right password.", "Authelia was reading the app's login header as an attempt to sign in to Authelia itself, and rejecting it.", "Limited Authelia to its session cookie on that route, so the app's own header passes straight through.", 'When two auth layers stack, check which one is actually answering.'], ['"Local only" didn’t mean local behind the proxy', 'An app set to skip its login on the home network still asked for a password at home.', 'Behind the reverse proxy, every request carries a forwarded header, so the app treated all traffic as remote.', 'Switched the app to trust the sign-in system in front of it (external auth), so Authelia handles every login once.', "Know what an app actually sees after the proxy, not what you'd expect."], ["A pinned version that didn't exist", 'One monitoring container failed to start after pinning every app to a fixed version.', 'The version I pinned was published on one registry but not on the registry the image actually comes from.', "Checked that registry's real list of tags and pinned the newest one it had. The template got the same fix.", 'Verify a tag against the registry you pull from.'], ['IPv6 almost locked DNS out', "After turning on IPv6, the Pi couldn't resolve over IPv6 and the IPv6 test stopped at 9 out of 10.", 'The new "block DNS bypass" rule for IPv6 also blocked the Pi, and Unbound had cached the failed lookups.', 'Added an allow rule for the Pi above the block rule, then restarted Unbound to clear its cache. The test now scores 10/10.', 'Firewall rule order matters, and caches can hide a fix.'], ['A safety check paused my backups', 'The nightly Git backup of my configs quietly stopped for a day.', 'My own secret-leak check flagged a harmless line and blocked the push, exactly as designed, but nothing told me.', 'Made the check smarter about that pattern and added an alert if any backup is more than 30 hours old.', 'Monitor the monitors. A silent failure is the worst kind.']];
+$('fixlist').innerHTML=fixes.map(f=>`<article class="fix"><h3>${f[0]}</h3><dl><dt>Symptom</dt><dd>${f[1]}</dd><dt>Cause</dt><dd>${f[2]}</dd><dt>Fix</dt><dd>${f[3]}</dd><dt>Lesson</dt><dd class="ls">${f[4]}</dd></dl></article>`).join('');
 const road=[["✅ Phase 1","Segmentation built: IoT and Cameras VLANs, firewall zones, DNS that can't be bypassed"],["Phase 2 · now","Move smart devices and cameras onto their VLANs one at a time, with a separate Wi-Fi password per VLAN. The unused Teleport VPN is already removed"],["Phase 3 · next","Hardware: a managed UniFi PoE switch for the main floor, a UPS, and a backup Pi-hole that syncs automatically (in progress). In spring, the panel gear moves into a 10-inch rack"],["Phase 4 · then","Split the main network into Management and Trusted VLANs, once the new switch can carry them"],["Lab","A Grafana wall screen, a RAM upgrade to 32 GB, then a Windows test VM"]];
 $('road').innerHTML=road.map(r=>`<div class="rd"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
 }
