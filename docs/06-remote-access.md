@@ -1,6 +1,8 @@
 # 6. Remote access
 
-**Nothing is open to the internet.** The gateway has zero port-forwarding rules.
+**Nothing is forwarded in from the internet.** The gateway has zero port-forwarding rules. UPnP stays
+on so the Xbox can open ports for online games, and the camera that once used UPnP to expose itself is
+blocked from the internet.
 
 ## Tailscale, not the gateway's VPN
 
