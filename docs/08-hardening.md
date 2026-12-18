@@ -37,6 +37,15 @@ Every IPS block, plus admin sign-ins and other events, is sent to Grafana: see
 - Firewall rules reject DNS (ports 53 and 853) to the internet from everything except the Pi, so a device with hard-coded DNS can't get around the filtering. See [DNS with Pi-hole](04-dns-pihole.md) and [Internet and IPv6](07-internet-and-ipv6.md).
 - Unbound resolves names itself, so no outside DNS company sees the lookups.
 
+## The Raspberry Pi stays patched
+
+The Pi runs DNS for the whole house, so it updates itself, carefully:
+
+- **Nightly at 3:30 AM,** `unattended-upgrades` installs Raspberry Pi OS (Debian) updates, including security fixes, Unbound, and Homebridge from its own repo.
+- **Reboots only when an update needs one,** at 4:30 AM, so DNS is down for about a minute when nobody's using it.
+- **Pi-hole is the exception.** It's the house's DNS, so it updates by hand with `pihole -up`. A small script sends a phone alert, once per new version, when a Pi-hole update is waiting.
+- **Every run that changes something sends an ntfy alert** listing what updated, so nothing changes silently.
+
 ## Wi-Fi
 
 - **WPA2/WPA3** on the main Wi-Fi, so newer devices use WPA3. 6 GHz is WPA3 only.
