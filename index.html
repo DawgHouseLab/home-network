@@ -80,7 +80,7 @@ section[id],header[id]{scroll-margin-top:72px}
 <h1>My home network, end to end</h1>
 <p class="lead">Everything between the internet and the TV: a UniFi network, a Raspberry Pi running DNS and the smart home, and a TrueNAS server with 34 containers. I designed, built and monitor all of it myself, and wrote down what still isn't right.</p>
 <p class="by">David LaFontaine · IT professional · <a href="https://www.linkedin.com/in/daviddlafo/">LinkedIn</a> · on GitHub: <a href="https://github.com/DawgHouseLab/home-network">the network</a> and <a href="https://github.com/DawgHouseLab/homelab-stack">the server template</a></p>
-<ul class="skills" aria-label="Skills shown"><li>Network segmentation (VLANs)</li><li>Zone-based firewall</li><li>UniFi</li><li>DNS: Pi-hole + Unbound</li><li>IPv6</li><li>Docker &amp; Compose</li><li>TrueNAS</li><li>Reverse proxy &amp; HTTPS</li><li>SSO &amp; passkeys</li><li>Prometheus &amp; Grafana</li><li>Logging (Loki)</li><li>Alerting</li><li>Backups</li><li>Git &amp; GitHub</li><li>Documentation</li></ul>
+<ul class="skills" aria-label="Skills shown"><li>Network segmentation (VLANs)</li><li>Zone-based firewall</li><li>UniFi</li><li>DNS: Pi-hole + Unbound</li><li>IPv6</li><li>IDS/IPS &amp; security logging</li><li>Docker &amp; Compose</li><li>TrueNAS</li><li>Reverse proxy &amp; HTTPS</li><li>SSO &amp; passkeys</li><li>Prometheus &amp; Grafana</li><li>Logging (Loki)</li><li>Alerting</li><li>Backups</li><li>Git &amp; GitHub</li><li>Documentation</li></ul>
 </div>
 <svg id="map" viewBox="0 0 720 570" role="img" aria-label="Network diagram: internet to the UCG Max gateway and main PoE switch, which feeds two access points, an unmanaged switch with the Wi-Fi 7 access point and the TV gear, the Raspberry Pi and the office switch with the NAS; phones reach home through a Tailscale tunnel">
 <defs>
@@ -319,6 +319,7 @@ const trio=[
  ["Cameras on UniFi Protect","Six cameras record 24/7 to the gateway: two G3 Instants, a G4 Doorbell Pro and three TP-Link Tapo pet cams (two C120s and a C210) added as third-party cameras. The 512 GB SSD keeps about a week of footage."],
  ["DNS can't be bypassed","Firewall rules let only the Pi-hole send DNS out to the internet, over IPv4 and IPv6. A device with hard-coded DNS gets rejected, so ad blocking works on smart TVs and gadgets too."],
  ["One router, dual-stack","The ISP's fiber gateway runs in passthrough, so the UniFi gateway gets the public address with no double NAT. IPv6 is on for the main network, with Pi-hole as its only DNS server, and scores 10/10 on test-ipv6.com."],
+ ["Threat protection","UniFi's intrusion prevention blocks known exploits and scans at the gateway. Every block, honeypot hit and admin sign-in goes to a Grafana dashboard, and my phone only hears about trouble that starts inside the house."],
  ["IoT and camera VLANs","Each has its own firewall zone, and devices are moving onto them now. IoT gets the internet plus DNS to the Pi. Cameras get only the gateway recorder, and the Tapos get internet in a reserved range for updates. There's no port forwarding at all."]];
 $('trio').innerHTML=trio.map(t=>`<div class="card"><h3>${t[0]}</h3><p class="muted small" style="margin:0">${t[1]}</p></div>`).join('');
 const stacks=[
