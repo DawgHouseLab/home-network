@@ -91,7 +91,6 @@ flowchart LR
 - **Devices are still moving.** The IoT and camera VLANs and their rules are built, and devices are being re-paired onto them one at a time.
 - **One flat network for everything else.** Personal devices still share VLAN 1 with the network gear and the server, until the [Management/Trusted split](https://github.com/DawgHouseLab/home-network/issues/2).
 - **An unmanaged switch on the main floor.** UniFi can't see or VLAN the devices behind it, and the Wi-Fi 7 AP needs a separate PoE injector.
-- **Access points sit low, by design.** They stay at the builder's jacks and on furniture. Running clean cable to the ceilings would take too much drywall work, so coverage gets tuned in place instead, and UniFi's Wi-Fi check still flags access point density.
 - **DNS depends on one Pi.** A second Pi-hole is planned.
 - **No UPS.**
 
