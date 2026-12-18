@@ -23,7 +23,7 @@ zone-based firewall rules, Pi-hole DNS that can't be bypassed, and Homebridge fo
 - **Least-privilege firewall policy:** 8 ordered zone rules. The main network can reach in; nothing in IoT or Cameras can start a connection back.
 - **DNS security:** recursive DNS with Pi-hole and Unbound, and rules that stop devices from bypassing it, over IPv4 and IPv6.
 - **Dual-stack internet:** the ISP gateway in passthrough (no double NAT), with IPv6 prefix delegation and a 10/10 IPv6 test score.
-- **Zero open ports:** remote access only over Tailscale. No port forwards and no exposed VPN.
+- **No port forwarding:** remote access only over Tailscale, with no exposed VPN.
 - **Mixed-vendor integration:** third-party cameras in UniFi Protect, and non-HomeKit devices in Apple Home through Homebridge.
 - **Documentation and planning:** every decision written down, with known gaps tracked as issues on a phased roadmap.
 
