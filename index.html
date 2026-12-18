@@ -123,7 +123,7 @@ section[id],header[id]{scroll-margin-top:72px}
 <div class="stat"><b>9</b><span>UniFi devices</span></div>
 <div class="stat"><b>~50</b><span>devices online on a normal day</span></div>
 <div class="stat"><b>34</b><span>containers on the NAS</span></div>
-<div class="stat hot"><b>0</b><span>ports open to the internet</span></div>
+<div class="stat hot"><b>0</b><span>port-forwarding rules</span></div>
 <div class="stat"><b>6</b><span>cameras recording 24/7</span></div>
 </div>
 </div></header>
@@ -205,8 +205,8 @@ section[id],header[id]{scroll-margin-top:72px}
 <section class="band alt" id="access"><div class="wrap">
 <div class="split" style="margin-top:0">
 <div>
-<h2>Nothing is open to the internet</h2>
-<p class="lead">There's no port forwarding at all. Getting to an app from anywhere still feels like a normal website, with real HTTPS and one sign-in.</p>
+<h2>Nothing is forwarded in from the internet</h2>
+<p class="lead">There's no port forwarding at all: none of my apps can be reached from the internet. Getting to one from anywhere still feels like a normal website, with real HTTPS and one sign-in.</p>
 </div>
 <div class="steps" id="steps"></div>
 </div>
@@ -336,7 +336,7 @@ const steps=[
  ["Real HTTPS without exposing anything","A wildcard Let's Encrypt certificate is issued through the Cloudflare DNS API, so the domain needs no public records."],
  ["The same names everywhere","At home, Pi-hole sends app names to the NAS. Away, Tailscale carries DNS back to the Pi, and the phone only turns it on when it leaves home Wi-Fi."],
  ["One sign-in for admin apps","Authelia asks for a password and a passkey (Face ID or Touch ID) once a month per device. Media apps keep their own logins for the TV apps."],
- ["No back doors","The gateway has zero port-forwarding rules. The VPN on the NAS is used only by the download client."]];
+ ["No back doors","The gateway has zero port-forwarding rules and no VPN server of its own. UPnP stays on only so the Xbox can open ports for online games, and the camera that once used it to expose itself is blocked from the internet. The VPN on the NAS is used only by the download client."]];
 $('steps').innerHTML=steps.map((s,i)=>`<div class="step"><i>${i+1}</i><div><h3 style="margin-bottom:4px">${s[0]}</h3><p class="muted">${s[1]}</p></div></div>`).join('');
 const big=[["27","metrics targets scraped"],["18","apps checked every minute"],["2 weeks","of searchable logs"],["30 h","before a missed backup alerts"]];
 $('big').innerHTML=big.map(b=>`<div><b>${b[0]}</b><span>${b[1]}</span></div>`).join('');
