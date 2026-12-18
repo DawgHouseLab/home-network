@@ -20,7 +20,7 @@ zone-based firewall rules, Pi-hole DNS that can't be bypassed, and Homebridge fo
 ## What this shows
 
 - **Network segmentation:** separate IoT and camera VLANs, each in its own firewall zone, with a Management/Trusted split planned.
-- **Least-privilege firewall policy:** 8 ordered zone rules. Trusted devices can reach in; nothing in IoT or Cameras can start a connection back.
+- **Least-privilege firewall policy:** 8 ordered zone rules. The main network can reach in; nothing in IoT or Cameras can start a connection back.
 - **DNS security:** recursive DNS with Pi-hole and Unbound, and rules that stop devices from bypassing it, over IPv4 and IPv6.
 - **Dual-stack internet:** the ISP gateway in passthrough (no double NAT), with IPv6 prefix delegation and a 10/10 IPv6 test score.
 - **Zero open ports:** remote access only over Tailscale. No port forwards and no exposed VPN.
@@ -34,7 +34,7 @@ network, and it's honest about what isn't done yet.
 
 ## The network at a glance
 
-<p align="center"><img src="assets/network-map.svg?v=6" alt="Network diagram by floor. Bottom floor: fiber comes in through the ISP gateway in passthrough mode, then into a UCG Max gateway and a USW Ultra 60W PoE switch in the garage network panel, alongside a Raspberry Pi running Pi-hole and Homebridge. The switch feeds a U6 Pro access point and an office USW Flex Mini switch with the TrueNAS server. Main floor: an unmanaged switch feeds a U7 Pro XG access point through a PoE injector, plus wired TV, AV gear, a console and a PC. Top floor: a U6 In-Wall access point whose built-in ports wire a TV and streaming box. Round icons around each access point show the kinds of Wi-Fi devices it serves: phones, laptops, smart plugs, lights and cameras. Below the house, about 50 devices are grouped by VLAN: Main (VLAN 1) for phones, laptops, TVs, consoles and servers; IoT (VLAN 20) for about 25 smart devices that are moving over; Cameras (VLAN 30) for 3 UniFi and 3 Tapo cameras; and a planned Trusted VLAN 10. Away from home, a phone or laptop reaches the NAS over Tailscale." width="100%"></p>
+<p align="center"><img src="assets/network-map.svg?v=7" alt="Network diagram by floor. Bottom floor: fiber comes in through the ISP gateway in passthrough mode, then into a UCG Max gateway and a USW Ultra 60W PoE switch in the garage network panel, alongside a Raspberry Pi running Pi-hole and Homebridge. The switch feeds a U6 Pro access point and an office USW Flex Mini switch with the TrueNAS server. Main floor: an unmanaged switch feeds a U7 Pro XG access point through a PoE injector, plus wired TV, AV gear, a console and a PC. Top floor: a U6 In-Wall access point whose built-in ports wire a TV and streaming box. Round icons around each access point show the kinds of Wi-Fi devices it serves: phones, laptops, smart plugs, lights and cameras. Below the house, about 50 devices are grouped by VLAN: Main (VLAN 1) for phones, laptops, TVs, consoles and servers; IoT (VLAN 20) for about 25 smart devices that are moving over; Cameras (VLAN 30) for 3 UniFi and 3 Tapo cameras; and a planned Trusted VLAN 10. Away from home, a phone or laptop reaches the NAS over Tailscale." width="100%"></p>
 
 | Gear | Role |
 |---|---|
@@ -70,7 +70,7 @@ those zones can start a connection back. There is no port forwarding at all.
 ## Roadmap
 
 Segmentation is being rolled out in phases, so nothing breaks at once. Hardware comes before the last
-phase because the Trusted VLAN can't reach devices behind an unmanaged switch.
+phase because devices behind an unmanaged switch can't be put on separate VLANs.
 
 ```mermaid
 flowchart LR

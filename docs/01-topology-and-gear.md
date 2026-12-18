@@ -18,12 +18,8 @@ that wiring and added one new run, to my office.
 | Main | U7 Pro XG | On furniture, central | The busiest AP; carries almost half the clients |
 | Top | U6 In-Wall | Swapped into the builder's wall jack | Its built-in Ethernet ports wire up the TV and Apple TV in that room |
 
-Using existing jacks meant no new holes. The trade-off is coverage, because ceiling-mounted APs
-cover a floor better than ones sitting at outlet height. UniFi's Wi-Fi check rates connection
-success around 93% and flags access point density, and two window-mounted Wi-Fi cameras see a weak
-signal. Ceiling mounts aren't planned: running clean cable up to the ceilings would mean too much
-drywall work. Coverage gets tuned where the APs are instead, by checking channels and transmit power
-in UniFi after each change.
+Using existing jacks meant no new holes, and one AP per floor covers the house. Coverage gets tuned
+where the APs are, by checking channels, transmit power and UniFi's WiFi Doctor after each change.
 
 ## Power over Ethernet
 

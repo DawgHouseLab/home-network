@@ -27,8 +27,9 @@ Some devices ignore DHCP and use their own DNS server, like `8.8.8.8`. Firewall 
 **Why Reject rather than Block:** a rejected device gives up immediately and falls back to the DNS it
 was handed. A blocked one waits for a timeout.
 
-**IPv6:** the main network advertises the Pi's IPv6 address as its DNS server, and the same bypass
-rules exist for IPv6. The IoT and camera networks don't use IPv6 at all.
+**IPv6:** the main network advertises the Pi's link-local IPv6 address as its only DNS server, and the
+same bypass rules exist for IPv6. The IoT and camera networks don't use IPv6 at all. Details are in
+[Internet and IPv6](07-internet-and-ipv6.md).
 
 ## What it blocks that you might need
 

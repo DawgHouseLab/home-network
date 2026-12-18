@@ -26,6 +26,6 @@ Protect runs on the gateway and records to its 512 GB SSD, about a week of 24/7 
 Protect can adopt ONVIF cameras such as Tapo by address. Two things follow from that:
 
 - **Fixed addresses:** give each one a fixed address, inside the reserved range on the Cameras VLAN. If its address changes, Protect loses it.
-- **Internet for updates only:** the firewall gives that reserved range internet access, and every other camera gets none. You lose nothing in Protect. You do lose the Tapo cloud features, but firmware updates keep working.
+- **Internet only where it's needed:** the firewall gives that reserved range internet access, so the Tapo app and firmware updates keep working. Every other camera gets none, and Protect doesn't need it.
 
 There's also a rule blocking inbound internet traffic to one camera specifically, left over from an earlier setup.
