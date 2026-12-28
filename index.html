@@ -323,7 +323,7 @@ const trio=[
  ["IoT and camera VLANs","Each has its own firewall zone, and devices are moving onto them now. IoT gets the internet plus DNS to the Pi. Cameras get only the gateway recorder, and the Tapos get internet in a reserved range for updates. There's no port forwarding at all."]];
 $('trio').innerHTML=trio.map(t=>`<div class="card"><h3>${t[0]}</h3><p class="muted small" style="margin:0">${t[1]}</p></div>`).join('');
 const stacks=[
- ["Media","Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, Jellystat, Recyclarr, and qBittorrent sealed inside a VPN (Gluetun) so it has no internet at all if the VPN drops."],
+ ["Media","Jellyfin, Seerr, Radarr, Sonarr, Prowlarr, Recyclarr, and qBittorrent sealed inside a VPN (Gluetun) so it has no internet at all if the VPN drops."],
  ["Cloud","Nextcloud with MariaDB and Redis: my own Dropbox, synced to phone and Mac."],
  ["Monitoring","Prometheus, Grafana, Uptime Kuma, Loki for logs, plus exporters for the NAS, containers, drives, DNS, HTTPS and UniFi."],
  ["Network","Nginx Proxy Manager for HTTPS names, Tailscale for remote access."],
