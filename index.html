@@ -7,7 +7,7 @@
 <title>DawgHouseLab: my home network, end to end</title>
 <meta name="description" content="How I designed, built and documented my home network end to end: UniFi, VLAN segmentation, zone-based firewall rules, Pi-hole DNS, Homebridge, Tailscale and a TrueNAS home lab.">
 <meta property="og:title" content="DawgHouseLab: my home network, end to end">
-<meta property="og:description" content="UniFi, VLAN segmentation, zone-based firewall, Pi-hole + Unbound, Homebridge, Tailscale, and a TrueNAS server with 34 containers.">
+<meta property="og:description" content="UniFi, VLAN segmentation, zone-based firewall, Pi-hole + Unbound, Homebridge, Tailscale, and a TrueNAS server with 32 containers.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dawghouselab.github.io/home-network/">
 <meta property="og:image" content="https://dawghouselab.github.io/home-network/images/social-preview.png">
@@ -78,7 +78,7 @@ section[id],header[id]{scroll-margin-top:72px}
 <div class="hero">
 <div>
 <h1>My home network, end to end</h1>
-<p class="lead">Everything between the internet and the TV: a UniFi network, a Raspberry Pi running DNS and the smart home, and a TrueNAS server with 34 containers. I designed, built and monitor all of it myself, and wrote down what still isn't right.</p>
+<p class="lead">Everything between the internet and the TV: a UniFi network, a Raspberry Pi running DNS and the smart home, and a TrueNAS server with 32 containers. I designed, built and monitor all of it myself, and wrote down what still isn't right.</p>
 <p class="by">David LaFontaine · IT professional · <a href="https://www.linkedin.com/in/daviddlafo/">LinkedIn</a> · on GitHub: <a href="https://github.com/DawgHouseLab/home-network">the network</a> and <a href="https://github.com/DawgHouseLab/homelab-stack">the server template</a></p>
 <ul class="skills" aria-label="Skills shown"><li>Network segmentation (VLANs)</li><li>Zone-based firewall</li><li>UniFi</li><li>DNS: Pi-hole + Unbound</li><li>IPv6</li><li>Intrusion detection</li><li>Docker &amp; Compose</li><li>TrueNAS</li><li>Reverse proxy &amp; HTTPS</li><li>SSO &amp; passkeys</li><li>Prometheus &amp; Grafana</li><li>Logging (Loki)</li><li>Alerting</li><li>Backups</li><li>Git &amp; GitHub</li><li>Documentation</li></ul>
 </div>
@@ -116,7 +116,7 @@ section[id],header[id]{scroll-margin-top:72px}
 <text x="490" y="428" text-anchor="middle">Raspberry Pi</text><text class="sub" x="490" y="444" text-anchor="middle">Pi-hole · Unbound</text><text class="sub" x="490" y="460" text-anchor="middle">Homebridge</text></g>
 <g><rect x="580" y="352" width="120" height="32" rx="8" fill="url(#box)" stroke="var(--blue)"/><text x="640" y="373" text-anchor="middle" class="sub" style="fill:var(--ink)">Office switch</text></g>
 <g><rect x="596" y="424" width="88" height="70" rx="8" fill="url(#box)" stroke="var(--cyan)"/><g fill="#2a5a96"><rect x="606" y="434" width="15" height="38" rx="2"/><rect x="625" y="434" width="15" height="38" rx="2"/><rect x="644" y="434" width="15" height="38" rx="2"/><rect x="663" y="434" width="15" height="38" rx="2"/></g><circle cx="610" cy="484" r="2.5" fill="var(--cyan)"/>
-<text x="640" y="516" text-anchor="middle">TrueNAS server</text><text class="sub" x="640" y="532" text-anchor="middle">34 containers</text></g>
+<text x="640" y="516" text-anchor="middle">TrueNAS server</text><text class="sub" x="640" y="532" text-anchor="middle">32 containers</text></g>
 </svg>
 </div>
 <div class="stats">
@@ -186,7 +186,7 @@ section[id],header[id]{scroll-margin-top:72px}
 .spec{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:8px;color:var(--soft);font-size:15px}.spec b{color:var(--ink)}
 </style>
 <section class="band" id="server"><div class="wrap">
-<h2>A 4-bay NAS runs 34 containers in 9 stacks</h2>
+<h2>A 4-bay NAS runs 32 containers in 9 stacks</h2>
 <div class="spec"><span><b>UGREEN DXP4800 Pro</b> on TrueNAS SCALE</span><span><b>2 × WD Red Plus 6 TB</b>, mirrored</span><span><b>Docker Compose</b>, managed in Dockge</span></div>
 <p class="lead" style="margin-top:18px">Every app is a plain Docker Compose file with comments. Secrets live in each stack's environment file, never in the compose files, so the setup is public on GitHub as a template anyone can copy.</p>
 <div class="stacks" id="stacks"></div>
@@ -347,7 +347,7 @@ const issues=[
  ["No UPS","<b>Gap:</b> the NAS and network are on a power strip, so an outage is a hard shutdown. <b>Plan:</b> a small UPS that tells the NAS to shut down cleanly."],
  ["Off-site backup covers settings, not files","<b>Gap:</b> Dropbox only has room for app settings and compose files. Personal files rely on local snapshots and a mirrored pool. <b>Plan:</b> encrypted cloud storage if the files ever can't be replaced."],
  ["An unmanaged switch in the middle","<b>Gap:</b> the Wi-Fi 7 access point and all the entertainment gear share one 1 GbE cable through a switch UniFi can't see or control, and the access point needs its own PoE injector because that switch can't power it. The access point has a 10 GbE port but runs at 1 GbE, and those devices show up in UniFi as if they were on the main switch. <b>Plan:</b> swap it for a managed UniFi PoE switch (a Lite 8 PoE does it), which powers the access point and lets each device get its own VLAN."],
- ["8 GB of RAM","<b>Gap:</b> it runs all 34 containers at about two-thirds full, but leaves no room for virtual machines. <b>Plan:</b> 32 GB, then a Windows test VM."]];
+ ["8 GB of RAM","<b>Gap:</b> it runs all 32 containers at about two-thirds full, but leaves no room for virtual machines. <b>Plan:</b> 32 GB, then a Windows test VM."]];
 $('issues').innerHTML=issues.map(s=>`<div class="iss"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
 const fixes=[['An auto-update changed a login overnight', "The container updater's own login stopped working one morning.", 'It had updated itself to a new major version, which renamed the login settings.', 'Moved the login to the new settings, and limited automatic installs to minor and patch releases. Majors now just send a phone alert, and the updater, proxy and sign-in system never update themselves.', "Infrastructure shouldn't upgrade its own major version unattended."], ["The sign-in system blocked an app's own login", "After adding single sign-on, one app's login page kept failing even with the right password.", "Authelia was reading the app's login header as an attempt to sign in to Authelia itself, and rejecting it.", "Limited Authelia to its session cookie on that route, so the app's own header passes straight through.", 'When two auth layers stack, check which one is actually answering.'], ['"Local only" didn’t mean local behind the proxy', 'An app set to skip its login on the home network still asked for a password at home.', 'Behind the reverse proxy, every request carries a forwarded header, so the app treated all traffic as remote.', 'Switched the app to trust the sign-in system in front of it (external auth), so Authelia handles every login once.', "Know what an app actually sees after the proxy, not what you'd expect."], ["A pinned version that didn't exist", 'One monitoring container failed to start after pinning every app to a fixed version.', 'The version I pinned had never been published on the registry the image actually comes from.', "Checked that registry's real list of tags and pinned the newest one it had. The template got the same fix.", 'Verify a tag against the registry you pull from.'], ['IPv6 almost locked DNS out', "After turning on IPv6, the IPv6 test stopped at 9 out of 10: my DNS server couldn't reach the internet over IPv6.", 'The new "block DNS bypass" rule for IPv6 also blocked the Pi itself. Once that was fixed, Unbound still had the failed lookups cached.', 'Added an allow rule for the Pi above the block rule, then restarted Unbound to clear its cache. The test now scores 10/10.', 'Firewall rule order matters, and caches can hide a fix.'], ['A safety check paused my backups', 'The hourly Git backup of my configs quietly stopped for a day.', 'My own secret-leak check flagged a harmless line and blocked the push, exactly as designed, but nothing told me.', 'Made the check smarter about that pattern and added an alert if any backup is more than 30 hours old.', 'Monitor the monitors. A silent failure is the worst kind.']];
 $('fixlist').innerHTML=fixes.map(f=>`<article class="fix"><h3>${f[0]}</h3><dl><dt>Symptom</dt><dd>${f[1]}</dd><dt>Cause</dt><dd>${f[2]}</dd><dt>Fix</dt><dd>${f[3]}</dd><dt>Lesson</dt><dd class="ls">${f[4]}</dd></dl></article>`).join('');
