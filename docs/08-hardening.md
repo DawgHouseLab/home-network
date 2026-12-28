@@ -7,12 +7,11 @@ What's switched on to keep the network safe, beyond the VLANs and firewall zones
 
 | Setting | State | What it does |
 |---|---|---|
-| **Intrusion Prevention (IPS)** | On | Inspects traffic for known exploits, malware callbacks and scans, using UniFi's free signature set, and blocks matches. The UCG Max runs it at close to gigabit, so the 1 Gbps fiber doesn't notice. |
+| **Intrusion detection** (UniFi's Intrusion Prevention, set to *Notify*) | On, main network only | Inspects traffic for known exploits, malware callbacks and scans, using UniFi's free signature set, and sends an alert. It doesn't block anything yet, so a false alarm can't break something the house is using. |
 | Content filtering, ad blocking, encrypted DNS | Off, on purpose | Pi-hole already does this for every device. Filtering in two places makes breakage hard to trace. |
 | Region blocking | Off, on purpose | Nothing is forwarded in from the internet, so there's little to gain, and it breaks things when traveling. |
 
-Every IPS block, plus admin sign-ins and other events, is sent to Grafana: see
-[Watching the network](#watching-the-network) below.
+Alerts arrive as notifications from the UniFi app.
 
 ## Keeping the gateway safe from mistakes
 
@@ -44,7 +43,7 @@ The Pi runs DNS for the whole house, so it updates itself, carefully:
 - **Nightly at 3:30 AM,** `unattended-upgrades` installs Raspberry Pi OS (Debian) updates, including security fixes, Unbound, and Homebridge from its own repo.
 - **Reboots only when an update needs one,** at 4:30 AM, so DNS is down for about a minute when nobody's using it.
 - **Pi-hole is the exception.** It's the house's DNS, so it updates by hand with `pihole -up`. A small script sends a phone alert, once per new version, when a Pi-hole update is waiting.
-- **Every run that changes something sends an ntfy alert** listing what updated, so nothing changes silently.
+- **Every run that changes something sends a quiet ntfy message** listing what updated. A failed run sends a loud one.
 
 ## Wi-Fi
 
@@ -56,17 +55,9 @@ The Pi runs DNS for the whole house, so it updates itself, carefully:
 
 - Admin pages on the NAS sit behind single sign-on with a passkey ([homelab-stack](https://github.com/DawgHouseLab/homelab-stack/blob/main/docs/02-dns-and-https.md#single-sign-on-authelia)).
 
-## Watching the network
-
-The gateway sends its security log (IPS blocks, honeypot hits, firewall blocks, admin sign-ins) to the
-NAS in Common Event Format, where Alloy and Loki store it and a **UniFi Security** dashboard in Grafana
-shows it. Blocked attacks from the internet are normal background noise, so they stay on the dashboard.
-Two alerts go to the phone instead, because they point at trouble inside the house: the UniFi honeypot
-being touched, and IPS blocking traffic from one of my own devices. Setup is in homelab-stack's
-[monitoring guide](https://github.com/DawgHouseLab/homelab-stack/blob/main/docs/06-monitoring-alerts.md).
-
 ## Next
 
 - **Limit UPnP** to the Xbox alone, or turn it off and check the Xbox's NAT type.
-- **Honeypot:** turn on UniFi's decoy address, so the honeypot alert has something to watch.
+- **Intrusion prevention:** switch from *Notify* to *Notify and Block*, and cover the IoT and Cameras networks as devices move onto them.
+- **Honeypot:** turn on UniFi's decoy address, which flags anything inside the house that goes looking around.
 - **Management/Trusted split** ([#2](https://github.com/DawgHouseLab/home-network/issues/2)), so personal devices can't reach the gateway and switch admin pages at all.
